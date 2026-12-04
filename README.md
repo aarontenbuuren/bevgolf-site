@@ -31,9 +31,10 @@ when a course is added.
 
 **Where the pictures come from** (all in `assets/site/`):
 
-- `holes/`: drawn from the app's `src/data/holes.ts` by bga-app
-  `tools/site-art/render-holes.mjs` (usage at the top of that file). Re-render
-  rather than hand-edit if a hole changes.
+- `holes/hero-maple-1.jpg`: the hole on the hero's phone, drawn from the app's
+  `src/data/holes.ts` by bga-app `tools/site-art/render-holes.mjs` (usage at
+  the top of that file, which gives this one's settings). Re-render rather
+  than hand-edit if the hole changes.
 - `play/aim-point.jpg`: the app's Learn to Play aim-point art
   (`assets/Images/LearnToPlay`).
 - `og.jpg`: the 1200×630 link preview for the home page.

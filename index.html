@@ -220,9 +220,50 @@
     .logos img { aspect-ratio: 12 / 7; width: 100%; object-fit: cover; border-radius: 14px; box-shadow: 0 14px 28px -22px rgba(6,49,44,.6); }
     .logos .name { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 10px; font-weight: 800; font-size: 15px; line-height: 1.3; }
     .logos .where { flex: none; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--teal); }
-    .holes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: clamp(40px, 5vw, 56px); }
-    .holes img { aspect-ratio: 4 / 5; width: 100%; object-fit: cover; border-radius: 16px; background: var(--green); box-shadow: 0 18px 30px -22px rgba(6,49,44,.7); }
-    @media (max-width: 860px) { .logos, .holes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+    .courses h2 span { display: block; }
+    .courses h2 .more { color: var(--teal); }
+    .courses .section-head a { color: var(--teal); font-weight: 700; }
+    @media (max-width: 860px) { .logos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+
+    /* Course inquiry */
+    .inquire {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: clamp(24px, 4vw, 56px);
+      margin-top: clamp(40px, 5vw, 64px); padding: clamp(24px, 4vw, 44px);
+      background: #fff; border-radius: 24px; box-shadow: 0 1px 0 rgba(6,49,44,.06), 0 18px 40px -28px rgba(6,49,44,.35);
+      scroll-margin-top: 24px;
+    }
+    .inquire h3 { font-size: clamp(24px, 2.6vw, 30px); font-weight: 900; margin-bottom: 10px; }
+    .inquire-intro p { color: var(--text-soft); }
+    .inquiry { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .inquiry .full { grid-column: 1 / -1; }
+    .field label { display: block; font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+    .field .opt { font-weight: 600; color: var(--text-soft); }
+    .field input, .field textarea {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(6,49,44,.2); background: var(--paper); color: var(--text);
+      font: 600 16px/1.4 'Mulish', sans-serif;
+    }
+    .field input { height: 48px; }
+    .field textarea { resize: vertical; min-height: 110px; }
+    .field input::placeholder, .field textarea::placeholder { color: #8a9c98; font-weight: 500; }
+    .field input:focus, .field textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(37,117,108,.18); }
+    .field input[aria-invalid=true] { border-color: #c2412d; }
+    .inquiry .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+    .btn-ink { background: var(--ink); color: var(--on-dark); }
+    .btn-ink:hover { background: var(--teal); }
+    .btn:disabled { opacity: .6; cursor: default; }
+    .inquiry-status { font-weight: 700; font-size: 15px; }
+    .inquiry-status[data-kind=err] { color: #b3361f; }
+    .inquiry-done { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-radius: 16px; background: rgba(37,117,108,.08); font-weight: 700; }
+    .inquiry-done::before {
+      content: ''; flex: none; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--teal) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 12.5l4 4 8-9' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/16px no-repeat;
+    }
+    @media (max-width: 760px) {
+      .inquire { grid-template-columns: 1fr; }
+      .inquiry { grid-template-columns: 1fr; }
+    }
 
     /* ── Footer ───────────────────────────────────────────────────────── */
     footer { background: var(--ink); color: var(--on-dark-soft); font-size: 14px; }
@@ -400,8 +441,8 @@
       <div class="wrap">
         <div class="section-head">
           <span class="eyebrow">Courses</span>
-          <h2>Two to play anywhere. Six worth the drive.</h2>
-          <p>State courses only open while you're in their state.</p>
+          <h2><span>2 to play anywhere.</span> <span>6 worth the drive.</span> <span class="more">More on the way.</span></h2>
+          <p>Location-based courses can only be played when you're there. Want to open a course at your place of business? <a href="#inquire">Inquire below.</a></p>
         </div>
 
         <ul class="logos">
@@ -415,11 +456,34 @@
           <li><img src="/assets/courses/the-orchard.jpg" alt="The Orchard logo, an apple tree" width="1200" height="700" loading="lazy" /><div class="name">The Orchard<span class="where">NY</span></div></li>
         </ul>
 
-        <div class="holes">
-          <img src="/assets/site/holes/maple-3.jpg" alt="Maple Country Club hole 3: a par 5 with a river down the left and across the front of the green" width="640" height="800" loading="lazy" />
-          <img src="/assets/site/holes/water-park-1.jpg" alt="Water Park hole 1: a green almost surrounded by water" width="640" height="800" loading="lazy" />
-          <img src="/assets/site/holes/purple-finch-3.jpg" alt="Purple Finch hole 3: a wall of bunkers across the fairway short of the green" width="640" height="800" loading="lazy" />
-          <img src="/assets/site/holes/orchard-3.jpg" alt="The Orchard hole 3: a small green ringed by bunkers inside a stand of trees" width="640" height="800" loading="lazy" />
+        <div class="inquire" id="inquire">
+          <div class="inquire-intro">
+            <h3>Open a course at your business</h3>
+            <p>Run a bar, restaurant, brewery or golf club? Tell us about it and we'll get back to you.</p>
+          </div>
+          <form class="inquiry" novalidate>
+            <div class="field">
+              <label for="inq-name">Name</label>
+              <input id="inq-name" name="name" autocomplete="name" required maxlength="120" />
+            </div>
+            <div class="field">
+              <label for="inq-email">Email</label>
+              <input id="inq-email" type="email" name="email" autocomplete="email" inputmode="email" required maxlength="254" />
+            </div>
+            <div class="field full">
+              <label for="inq-business">Place of business</label>
+              <input id="inq-business" name="business" autocomplete="organization" required maxlength="160" placeholder="Name and town" />
+            </div>
+            <div class="field full">
+              <label for="inq-message">Tell us about it <span class="opt">(optional)</span></label>
+              <textarea id="inq-message" name="message" rows="4" maxlength="1000" placeholder="What kind of place is it? A bar, a golf club, a brewery…"></textarea>
+            </div>
+            <label class="hp" aria-hidden="true">Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
+            <div class="actions full">
+              <button class="btn btn-ink" type="submit">Send inquiry</button>
+              <p class="inquiry-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
         </div>
       </div>
     </section>
@@ -504,6 +568,70 @@
         }).finally(function () {
           button.disabled = false;
           button.textContent = label;
+        });
+      });
+
+      // Course inquiries go to the course-inquiry edge function (bga-app),
+      // which keeps them and emails them to aaron@bevgolf.app.
+      var INQUIRY = 'https://bnkuwvxpyvukrseuznwf.supabase.co/functions/v1/course-inquiry';
+      var inq = document.querySelector('form.inquiry');
+      var inqButton = inq.querySelector('button[type=submit]');
+      var inqStatus = inq.querySelector('.inquiry-status');
+      var FIELD = { name: 'your name', email: 'your email', business: 'your place of business', message: 'your message' };
+
+      function inqError(msg, field) {
+        inqStatus.dataset.kind = 'err';
+        inqStatus.innerHTML = msg;
+        if (field) {
+          var el = inq.elements[field];
+          el.setAttribute('aria-invalid', 'true');
+          el.focus();
+        }
+      }
+
+      inq.addEventListener('input', function (e) { e.target.removeAttribute('aria-invalid'); });
+
+      inq.addEventListener('submit', function (e) {
+        e.preventDefault();
+        inqStatus.dataset.kind = '';
+        inqStatus.textContent = '';
+        var v = {
+          name: inq.elements.name.value.trim(),
+          email: inq.elements.email.value.trim(),
+          business: inq.elements.business.value.trim(),
+          message: inq.elements.message.value.trim(),
+          company: inq.elements.company.value
+        };
+        if (!v.name) return inqError('Add your name.', 'name');
+        if (!EMAIL.test(v.email)) return inqError("That email doesn't look right.", 'email');
+        if (!v.business) return inqError('Add your place of business.', 'business');
+
+        inqButton.disabled = true;
+        inqButton.textContent = 'Sending…';
+
+        fetch(INQUIRY, {
+          method: 'POST',
+          headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify(v)
+        }).then(function (res) {
+          if (res.ok) {
+            var done = document.createElement('p');
+            done.className = 'inquiry-done';
+            done.setAttribute('role', 'status');
+            done.textContent = 'Thanks, ' + v.name.split(' ')[0] + ". We'll be in touch at " + v.email + '.';
+            inq.replaceChildren(done);
+            return;
+          }
+          return res.json().catch(function () { return {}; }).then(function (j) {
+            if (res.status === 429) return inqError("You've sent a few already. We'll be in touch soon.");
+            if (res.status === 400 && j.field) return inqError('Check ' + (FIELD[j.field] || 'the form') + ' and try again.', j.field);
+            throw new Error('HTTP ' + res.status);
+          });
+        }).catch(function () {
+          inqError('We couldn’t send that just now. Try again in a minute, or email <a href="mailto:support@bevgolf.app">support@bevgolf.app</a>.');
+        }).finally(function () {
+          inqButton.disabled = false;
+          inqButton.textContent = 'Send inquiry';
         });
       });
 
