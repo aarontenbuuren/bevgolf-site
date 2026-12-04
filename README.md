@@ -16,7 +16,7 @@ so the course gets its page and its card as the link preview.
 
 `index.html` is written by hand (it isn't generated).
 
-**Launch-update sign-ups.** Both forms post to Supabase table
+**Launch-update sign-ups.** The form posts to Supabase table
 `public.launch_signups` with the publishable key (bga-app migration
 `supabase/migrations/20261125_launch_signups.sql`). The key can add an email
 and nothing else, so read the list in the dashboard:
@@ -26,15 +26,16 @@ and nothing else, so read the list in the dashboard:
 At launch, export it to a Resend audience and send from there. A repeat
 sign-up is a 409, which the page shows as success.
 
+The page's course list (names and states) is written out by hand: update it
+when a course is added.
+
 **Where the pictures come from** (all in `assets/site/`):
 
 - `holes/`: drawn from the app's `src/data/holes.ts` by bga-app
   `tools/site-art/render-holes.mjs` (usage at the top of that file). Re-render
   rather than hand-edit if a hole changes.
-- `play/`: the app's Learn to Play art (`assets/Images/LearnToPlay`).
-- `modes/`: the Bubble Pop game card (`assets/courseImages/CourseCard_Bubble-Pop.png`).
-- `trophies.jpg`: a strip of trophy pennants on the section's background
-  colour (`#06312c`), so it has no transparency to carry.
+- `play/aim-point.jpg`: the app's Learn to Play aim-point art
+  (`assets/Images/LearnToPlay`).
 - `og.jpg`: the 1200×630 link preview for the home page.
 
 Course logos reuse `assets/courses/`, which the link-preview build owns.
