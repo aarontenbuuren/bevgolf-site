@@ -3,28 +3,899 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bev Golf</title>
+  <title>Bev Golf: Pour. Par. Repeat.</title>
+  <meta name="description" content="Bev Golf is a golf game you play with your glass. Line up the shot, then drink down to the target line: the closer you land, the better the shot. Coming soon to iPhone." />
+  <meta name="theme-color" content="#5fb9af" />
+  <link rel="icon" type="image/png" href="/assets/site/favicon.png" />
+  <link rel="apple-touch-icon" href="/assets/site/apple-touch-icon.png" />
+
+  <meta property="og:title" content="Bev Golf: Pour. Par. Repeat." />
+  <meta property="og:description" content="A golf game you play with your glass. Coming soon to iPhone." />
+  <meta property="og:site_name" content="Bev Golf" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://bevgolf.app/" />
+  <meta property="og:image" content="https://bevgolf.app/assets/site/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Pour. Par. Repeat. beside two iPhones playing Bev Golf at the Water Park and Maple Country Club" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;600&family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a0a0a; color: #fff; display: flex; align-items: center; justify-content: center; min-height: 100vh; text-align: center; padding: 2rem; }
-    h1 { font-size: 2.5rem; font-weight: 600; letter-spacing: -0.5px; margin-bottom: 0.5rem; }
-    p { color: #888; font-size: 1.1rem; margin-bottom: 2rem; }
-    .links { display: flex; gap: 1.5rem; justify-content: center; }
-    a { color: #888; font-size: 0.9rem; text-decoration: none; border-bottom: 1px solid #333; padding-bottom: 2px; }
-    a:hover { color: #fff; border-color: #fff; }
-    .tagline { font-size: 0.95rem; color: #555; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1rem; }
+    /* Colours and type are the app's own (src/theme/tokens.ts in bga-app):
+       Mulish 400/600/700/800 and Azeret Mono 400/600 for numbers, with no
+       Black weight, no italics and no tightened tracking. */
+    :root {
+      --ink: #06312c;          /* brandDark */
+      --bluegreen: #5fb9af;    /* surface-brand-bluegreen */
+      --teal: #25756c;         /* brandMed */
+      --mint: #86dbd1;         /* blueGreen 500, the splash */
+      --lime: #e7ff91;         /* brandYellowGreen */
+      --bluegreen-0: #f7fffe;  /* blueGreen 0 */
+      --green: #529554;
+      --text: #06312c;
+      --text-soft: #3f5f5a;
+      --on-dark: #f7fffe;
+      --on-dark-soft: #a9d3cd;
+      --max: 1120px;
+      --gutter: clamp(16px, 4vw, 40px);
+      --mono: 'Azeret Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body {
+      margin: 0;
+      font-family: 'Mulish', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 17px; line-height: 1.6;
+      color: var(--text); background: var(--ink);
+      overflow-x: hidden;
+    }
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: inherit; }
+    h1, h2, h3 { margin: 0; line-height: 1.12; letter-spacing: 0; }
+    p { margin: 0; }
+    .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+    /* Classes that set display (.btn-hero) would otherwise beat the hidden attribute. */
+    [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase;
+    }
+    .eyebrow::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+    .section { padding: clamp(64px, 9vw, 112px) 0; }
+    .section-head { max-width: 640px; margin-bottom: clamp(32px, 4vw, 48px); }
+    .section-head h2 { font-size: clamp(32px, 4.8vw, 50px); font-weight: 800; margin: 12px 0 14px; }
+    .section-head p { font-size: 18px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 52px; padding: 0 24px; border-radius: 999px; border: 0;
+      font: 800 16px/1 'Mulish', sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap;
+      background: var(--lime); color: var(--ink);
+      transition: transform .15s ease, background-color .15s ease;
+    }
+    .btn:hover { background: #f0ffb8; }
+    .btn:active { transform: scale(.97); }
+
+    /* ── Header ───────────────────────────────────────────────────────────
+       Figma "BGA - Website" › Desktop - 3 (node 2:650), 1440 × 836. Sizes are
+       Figma's at 1440 wide; the logo and phones scale with the page. */
+    .hero {
+      position: relative; overflow: hidden; isolation: isolate;
+      background: var(--bluegreen); color: #fff;
+      /* The height of the window: the phones get whatever's left and run off
+         the bottom, as they do off the frame in Figma. Taller only when the
+         words alone need it. */
+      display: flex; flex-direction: column;
+      min-height: 100vh; min-height: 100svh;
+      padding-top: 144px;   /* the fixed nav's 40 + 40, then Figma's 64 */
+    }
+    @media (max-width: 640px) { .hero { padding-top: 100px; } }
+    /* Logo_BGA-Full, black at 7%: 1853 × 1482.4 at 1440, centred, 251.4 above
+       the top. In Figma a texture effect turns it into grainy clouds; the
+       export leaves the effect out, so #logo-texture below rebuilds it (blur,
+       grain, threshold), tuned side by side against Figma's render. */
+    .hero-logo {
+      position: absolute; z-index: -1; pointer-events: none;
+      left: calc(50% + .5px); top: calc(-251.4 / 1440 * 100vw);
+      width: calc(1853 / 1440 * 100vw); height: auto; aspect-ratio: 1853 / 1482.4;
+      transform: translateX(-50%); opacity: .07; overflow: visible;
+    }
+
+    /* SegmentController (2:1069): 600 × 40, 40 from the top, and it stays
+       there as the page scrolls. Over the header it's Figma's clear pill;
+       over the light sections white on clear would vanish, so it turns dark
+       (.solid). On phones it's one pill, the current section, with a menu. */
+    .segments {
+      position: fixed; z-index: 50; top: 40px; left: 50%; transform: translateX(-50%);
+      width: min(600px, calc(100% - 2 * var(--gutter)));
+      padding: 3px; border: 1px solid var(--mint); border-radius: 999px;
+      background: rgba(255,255,255,.08); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .segments.solid {
+      background: rgba(6,49,44,.82); border-color: rgba(134,219,209,.45); box-shadow: 0 16px 32px rgba(0,0,0,.1);
+      -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+    }
+    .seg-list { display: flex; position: relative; }
+    .seg-list a {
+      position: relative; z-index: 1;
+      flex: 1 0 0; min-width: 0; height: 32px; display: flex; align-items: center; justify-content: center; padding: 8px;
+      border-radius: 999px; color: #fff; text-decoration: none;
+      font-size: 12px; font-weight: 700; line-height: 15px; white-space: nowrap;
+      transition: color .25s ease, background-color .15s ease;
+    }
+    .seg-list a:hover { background: rgba(255,255,255,.12); }
+    .seg-list a[aria-current] { color: #000; }
+    .seg-list a[aria-current]:hover { background: transparent; }
+    /* The white selection slides from item to item (the script sizes and
+       places it). Plain ease-out: no overshoot or wind-up. */
+    .seg-thumb {
+      position: absolute; z-index: 0; top: 0; left: 0; width: 0; height: 32px; pointer-events: none;
+      border-radius: 999px; background: #fff; box-shadow: 0 4px 4px rgba(0,0,0,.05);
+      transition: transform .38s cubic-bezier(.25, .8, .25, 1), width .38s cubic-bezier(.25, .8, .25, 1);
+    }
+    .seg-thumb.instant { transition: none; }
+    @media (prefers-reduced-motion: reduce) { .seg-thumb, .seg-list a { transition: none; } }
+    .seg-toggle { display: none; }
+    @media (max-width: 640px) {
+      .segments { top: 16px; width: auto; }
+      .seg-toggle {
+        display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 16px;
+        border: 0; border-radius: 999px; background: #fff; color: #000; cursor: pointer;
+        font: 700 13px/1 'Mulish', sans-serif; box-shadow: 0 4px 4px rgba(0,0,0,.05);
+      }
+      .seg-toggle svg { transition: transform .2s ease; }
+      .segments.open .seg-toggle svg { transform: rotate(180deg); }
+      .seg-list {
+        display: none; position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+        width: 220px; flex-direction: column; gap: 2px; padding: 6px; border-radius: 22px;
+        background: rgba(6,49,44,.94); border: 1px solid rgba(134,219,209,.45); box-shadow: 0 16px 32px rgba(0,0,0,.18);
+      }
+      .segments.open .seg-list { display: flex; }
+      .seg-list a { flex: none; height: 44px; font-size: 15px; }
+      .seg-list a[aria-current] { background: #fff; box-shadow: 0 4px 4px rgba(0,0,0,.05); }
+      .seg-thumb { display: none; }
+    }
+
+    /* Frame 129 (2:690): an 800-wide column from y 144. */
+    .hero-inner {
+      flex: 1 1 auto; min-height: 0;
+      width: min(800px, calc(100% - 2 * var(--gutter))); margin: 0 auto;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .hero h1 { font-size: clamp(40px, 9vw, 72px); line-height: 1.111; font-weight: 800; }
+    .hero .lede { margin-top: 24px; font-size: 20px; line-height: 25px; font-weight: 700; color: var(--ink); }
+    @media (max-width: 560px) { .hero .lede { font-size: 17px; line-height: 23px; } }
+
+    /* Buttons-Basic (2:1028): 64 tall, Header-03 type. Until the App Store
+       link exists, the launch-updates sign-up shows here instead. */
+    .hero-cta { margin-top: 32px; width: 100%; display: flex; flex-direction: column; align-items: center; scroll-margin-top: 24px; }
+    .btn-hero {
+      display: inline-flex; align-items: center; justify-content: center; height: 64px; padding: 0 24px;
+      border: 0; border-radius: 999px; background: var(--teal); color: #fff; text-decoration: none; cursor: pointer;
+      font: 700 20px/25px 'Mulish', sans-serif; white-space: nowrap;
+      filter: drop-shadow(0 16px 16px rgba(0,0,0,.1));
+      transition: background-color .15s ease, transform .15s ease;
+    }
+    .btn-hero:hover { background: #1e655d; }
+    .btn-hero:active { transform: scale(.97); }
+    .btn-hero:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+    /* The launch-updates sign-up: a small glass pill like the nav, so it sits
+       in the header rather than shouting over it. */
+    .signup { width: min(420px, 100%); }
+    .signup-row {
+      display: flex; gap: 4px; height: 52px; padding: 5px; border-radius: 999px;
+      background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.5);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      transition: background-color .2s ease, border-color .2s ease;
+    }
+    .signup-row:focus-within { background: rgba(255,255,255,.3); border-color: #fff; }
+    .signup input[type=email] {
+      flex: 1; min-width: 0; padding: 0 16px; border: 0; background: transparent; border-radius: 999px;
+      color: var(--ink); font: 600 15px 'Mulish', sans-serif; outline: none;
+    }
+    .signup input[type=email]::placeholder { color: rgba(6,49,44,.55); font-weight: 400; }
+    .signup .btn-hero { height: 40px; padding: 0 18px; font-size: 15px; line-height: 1; filter: none; }
+    .signup .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+    .signup-status { margin-top: 10px; font-weight: 700; font-size: 14px; color: var(--ink); }
+    .signup-status:empty { margin: 0; }
+    .signup-status[data-kind=err] { color: #7a1c10; }
+    .signup.done .signup-row { display: none; }
+    .signup.done .signup-status {
+      display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 0; padding: 13px 18px;
+      background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.5); border-radius: 999px;
+    }
+    .signup.done .signup-status::before {
+      content: ''; flex: none; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--teal) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 12.5l4 4 8-9' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/14px no-repeat;
+    }
+    @media (max-width: 520px) {
+      .signup-row { flex-direction: column; height: auto; border-radius: 22px; padding: 6px; }
+      .signup input[type=email] { height: 42px; }
+      .signup .btn-hero { width: 100%; }
+      .signup.done .signup-status { border-radius: 18px; }
+    }
+
+    /* Black (2:655): the two phones, 600 × 744.97, from 24 below the button.
+       They fill the rest of the window and are cut where it ends. */
+    .phones-window { flex: 1 1 0; min-height: 160px; margin-top: 24px; width: min(600px, 100%); overflow: hidden; }
+    .phones { position: relative; width: 100%; aspect-ratio: 600 / 744.9696044921875; }
+    .phones img { position: absolute; max-width: none; will-change: transform; }
+    /* Parallax: as the header scrolls away each phone lags the page by its own
+       share of the scroll, so they drift apart a touch in depth. */
+    .phones .water-park-frame, .phones .water-park-screen { transform: translate3d(0, var(--lag-water-park, 0px), 0); }
+    .phones .maple-frame, .phones .maple-screen { transform: translate3d(0, var(--lag-maple, 0px), 0); }
+    .phones .maple-frame { left: 51.4202%; top: 0.0957%; width: 48.5798%; height: 89.7321%; }
+    .phones .maple-screen { left: 52.3308%; top: -0.0000%; width: 43.4724%; height: 88.2972%; }
+    .phones .water-park-frame { left: -0.0000%; top: 9.6939%; width: 48.7778%; height: 90.3061%; }
+    .phones .water-park-screen { left: 4.2364%; top: 9.5982%; width: 43.6704%; height: 88.8712%; }
+
+    /* ── How to play ──────────────────────────────────────────────────── */
+    .how { background: var(--ink); color: #fff; }   /* brandDarkBlueGreen */
+    .how .eyebrow { color: var(--mint); }
+    .how .section-head p { color: var(--on-dark-soft); }
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .step { background: #fff; color: var(--text); border-radius: 22px; overflow: hidden; box-shadow: 0 24px 48px -28px rgba(0,0,0,.55); }
+    .step-art { aspect-ratio: 10 / 7; background: var(--mint); overflow: hidden; }
+    .step-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .step-body { padding: 22px 24px 26px; }
+    .step-num { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--teal); }
+    .step h3 { font-size: 22px; font-weight: 800; margin: 4px 0 8px; }
+    .step p { color: var(--text-soft); font-size: 16px; }
+    @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+
+
+    /* ── Trophies ─────────────────────────────────────────────────────────
+       Straight after How to Play, on the same dark bluegreen: the pennant
+       strip has that colour baked in (assets/site/trophies.jpg), so the two
+       read as one band. The strip is two copies end to end, sliding left by
+       one copy's width on a loop; it pauses under the pointer. */
+    .trophies { background: var(--ink); color: #fff; padding-top: 0; }
+    .trophies .eyebrow { color: var(--mint); }
+    .trophies .section-head p { color: var(--on-dark-soft); }
+    .marquee {
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+    .marquee-track { display: flex; width: max-content; animation: pennants 60s linear infinite; }
+    .marquee-track img { height: clamp(120px, 12vw, 170px); width: auto; max-width: none; }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    @keyframes pennants { to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) {
+      .marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+      .marquee-track { animation: none; }
+      .marquee-track img + img { display: none; }
+    }
+
+    /* ── Courses ──────────────────────────────────────────────────────── */
+    .courses { background: #fff; }
+    .courses .eyebrow { color: var(--teal); }
+    .courses .section-head p { color: var(--text-soft); }
+    .logos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
+    .logos li { perspective: 900px; }
+    /* A course card: on hover it lifts, a shine sweeps across once, a glare
+       follows the pointer, and it tilts so the corner you're nearest comes
+       toward you (the script sets --rx/--ry and --mx/--my). Mouse and
+       trackpad only; under Reduce Motion it only lifts. */
+    .course-card {
+      position: relative; overflow: hidden; isolation: isolate; border-radius: 14px;
+      box-shadow: 0 14px 28px -22px rgba(6,49,44,.6);
+      transform: translateY(var(--lift, 0px)) translateZ(var(--near, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform .55s cubic-bezier(.2, .8, .2, 1), box-shadow .55s cubic-bezier(.2, .8, .2, 1);
+    }
+    .course-card img { aspect-ratio: 12 / 7; width: 100%; object-fit: cover; }
+    .course-card::before, .course-card::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+    /* The glare, at the pointer. */
+    .course-card::after {
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.22), rgba(255,255,255,0) 55%);
+      opacity: 0; transition: opacity .3s ease;
+    }
+    /* The shine, one sweep per hover. */
+    .course-card::before {
+      z-index: 1;
+      background: linear-gradient(115deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.26) 48%, rgba(255,255,255,.08) 54%, rgba(255,255,255,0) 60%);
+      transform: translateX(-130%);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .logos li:hover .course-card {
+        --lift: -4px; --near: 12px;
+        box-shadow: 0 24px 36px -24px rgba(6,49,44,.55);
+      }
+      /* While the pointer moves, follow it closely; on the way out, ease back. */
+      .logos li .course-card.tracking { transition: transform .12s linear, box-shadow .35s ease; }
+      .logos li:hover .course-card::after { opacity: 1; }
+      .logos li:hover .course-card::before { animation: course-shine .9s cubic-bezier(.3, .6, .3, 1) both; }
+    }
+    @keyframes course-shine { from { transform: translateX(-130%); } to { transform: translateX(130%); } }
+    @media (prefers-reduced-motion: reduce) {
+      .course-card, .logos li .course-card.tracking { transition: none; }
+      .logos li:hover .course-card { --near: 0px; --rx: 0deg !important; --ry: 0deg !important; }
+      .logos li:hover .course-card::before { animation: none; }
+    }
+    .logos .name { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 10px; font-weight: 800; font-size: 15px; line-height: 1.3; }
+    .logos .where { flex: none; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--teal); }
+    .courses h2 span { display: block; }
+    .courses h2 .more { color: var(--teal); }
+    .courses .section-head a { color: var(--teal); font-weight: 700; }
+    @media (max-width: 860px) { .logos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+
+    /* Business inquiry: open a course, or sponsor an event */
+    .inquire {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: clamp(24px, 4vw, 56px);
+      margin-top: clamp(40px, 5vw, 64px); padding: clamp(24px, 4vw, 44px);
+      background: var(--bluegreen-0); border: 1px solid rgba(37,117,108,.16); border-radius: 24px;
+      scroll-margin-top: 104px;   /* clear of the fixed nav */
+    }
+    .inquire h3 { font-size: clamp(24px, 2.6vw, 30px); font-weight: 800; margin-bottom: 10px; }
+    .inquire-intro p { color: var(--text-soft); }
+    .inquiry { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .inquiry .full { grid-column: 1 / -1; }
+    .field label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .field .opt { font-weight: 600; color: var(--text-soft); }
+    .field input, .field textarea {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(6,49,44,.2); background: #fff; color: var(--text);
+      font: 400 16px/1.4 'Mulish', sans-serif;
+    }
+    .field input { height: 48px; }
+    .field textarea { resize: vertical; min-height: 110px; }
+    .field input::placeholder, .field textarea::placeholder { color: #8a9c98; }
+    .field input:focus, .field textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(37,117,108,.18); }
+    .field input[aria-invalid=true] { border-color: #c2412d; }
+    .interest { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .interest legend { padding: 0; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+    .choices label { position: relative; cursor: pointer; }
+    .choices input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .choices span {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px;
+      border: 1px solid rgba(6,49,44,.2); background: #fff; font-weight: 700; font-size: 15px;
+      transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .choices label:hover span { border-color: var(--teal); }
+    .choices input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--on-dark); }
+    .choices input:focus-visible + span { outline: 3px solid var(--teal); outline-offset: 2px; }
+    .interest[aria-invalid=true] .choices span { border-color: #c2412d; }
+    .inquiry .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+    .btn-ink { background: var(--ink); color: var(--on-dark); }
+    .btn-ink:hover { background: var(--teal); }
+    .btn:disabled { opacity: .6; cursor: default; }
+    .inquiry-status { font-weight: 700; font-size: 15px; }
+    .inquiry-status[data-kind=err] { color: #b3361f; }
+    .inquiry-done { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-radius: 16px; background: rgba(37,117,108,.08); font-weight: 700; }
+    .inquiry-done::before {
+      content: ''; flex: none; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--teal) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 12.5l4 4 8-9' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/16px no-repeat;
+    }
+    @media (max-width: 760px) {
+      .inquire { grid-template-columns: 1fr; }
+      .inquiry { grid-template-columns: 1fr; }
+    }
+
+    /* ── Footer ───────────────────────────────────────────────────────── */
+    footer { background: var(--ink); color: var(--on-dark-soft); font-size: 14px; }
+    .any-drink { padding-top: 40px; padding-bottom: 32px; border-bottom: 1px solid rgba(134,219,209,.14); }
+    .any-drink p { max-width: 46em; font-size: 15px; }
+    .any-drink strong { color: var(--on-dark); }
+    .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding-top: 28px; padding-bottom: 40px; }
+    .foot img { height: 22px; width: auto; }
+    .foot nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+    .foot a { color: var(--on-dark-soft); text-decoration: none; }
+    .foot a:hover { color: var(--on-dark); text-decoration: underline; }
+    .foot .copy { margin-left: auto; }
+    @media (max-width: 700px) { .foot .copy { margin-left: 0; width: 100%; } }
   </style>
 </head>
 <body>
-  <div>
-    <div class="tagline">Par. Pour. Repeat.</div>
-    <h1>Bev Golf</h1>
-    <p>Coming soon to the App Store.</p>
-    <div class="links">
-      <a href="/privacy-policy.html">Privacy Policy</a>
-      <a href="/terms.html">Terms & Conditions</a>
-      <a href="/guidelines.html">Community Guidelines</a>
+
+  <nav class="segments" aria-label="Sections">
+    <button class="seg-toggle" type="button" aria-expanded="false" aria-controls="seg-list">
+      <span class="sr-only">Section: </span><span class="seg-current">BGA</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </button>
+    <div class="seg-list" id="seg-list">
+      <a href="#top" aria-current="location">BGA</a>
+      <a href="#how">How to Play</a>
+      <a href="#courses">Courses</a>
+      <a href="#inquire">Inquire</a>
     </div>
-  </div>
+  </nav>
+
+  <!-- ── Header: Figma "BGA - Website" › Desktop - 3 ─────────────────── -->
+  <header class="hero" id="top">
+    <svg class="hero-logo" viewBox="0 0 1853 1482.4" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="logo-texture" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="50" result="soft" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.01" numOctaves="4" seed="4" result="clouds" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="2" seed="9" result="grain" />
+          <feComposite in="clouds" in2="grain" operator="arithmetic" k2="0.8" k3="1.6" result="noise" />
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="noiseAlpha" />
+          <feComposite in="soft" in2="noiseAlpha" operator="arithmetic" k2="1" k3="1" k4="-0.66" result="mix" />
+          <feComponentTransfer in="mix" result="mask"><feFuncA type="discrete" tableValues="0 1" /></feComponentTransfer>
+          <feFlood flood-color="#000" />
+          <feComposite in2="mask" operator="in" />
+        </filter>
+      </defs>
+      <g filter="url(#logo-texture)">
+        <image href="/assets/site/hero/logo-wordmark.svg" x="286.23" y="103.77" width="1202.954" height="552.683" preserveAspectRatio="none" />
+        <image href="/assets/site/hero/logo-mark.svg" x="229.77" y="662.79" width="1482.4" height="723.253" preserveAspectRatio="none" />
+      </g>
+    </svg>
+
+    <div class="hero-inner">
+      <h1>Pour. Par. Repeat.</h1>
+      <p class="lede">Bev Golf is a golf game you play with your glass. Line up the shot on your phone, then drink down to the target line. The closer you land, the better you hit it.</p>
+
+      <div class="hero-cta" id="signup">
+        <form class="signup" data-source="hero" novalidate>
+          <div class="signup-row">
+            <label class="sr-only" for="email">Email address</label>
+            <input id="email" type="email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required maxlength="254" />
+            <label class="hp" aria-hidden="true">Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
+            <button class="btn-hero" type="submit">Get launch updates</button>
+          </div>
+          <p class="signup-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="phones-window">
+        <div class="phones" role="img" aria-label="Two iPhones playing Bev Golf: the Water Park and Maple Country Club, each with its aim circle set">
+          <img class="maple-frame" src="/assets/site/hero/maple-frame.webp" alt="" width="583" height="1337" fetchpriority="high" />
+          <img class="maple-screen" src="/assets/site/hero/maple-screen.webp" alt="" width="522" height="1316" fetchpriority="high" />
+          <img class="water-park-frame" src="/assets/site/hero/water-park-frame.webp" alt="" width="585" height="1345" fetchpriority="high" />
+          <img class="water-park-screen" src="/assets/site/hero/water-park-screen.webp" alt="" width="524" height="1324" fetchpriority="high" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ── How to play ──────────────────────────────────────────────
+         The three pictures are the app's own How to Play art
+         (bga-app assets/Images/LearnToPlay), at 10:7. -->
+    <section class="how section" id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">The basics</span>
+          <h2>How to play</h2>
+          <p>Real golf: clubs, wind, bunkers, water and trees. The only difference is how you swing.</p>
+        </div>
+
+        <div class="steps">
+          <article class="step">
+            <div class="step-art"><img src="/assets/site/play/prep.jpg" alt="A plastic bottle, a pint glass and a glass bottle" width="1000" height="700" loading="lazy" /></div>
+            <div class="step-body">
+              <span class="step-num">01</span>
+              <h3>Prep</h3>
+              <p>Grab a clear glass, bottle or container (a pint glass works best) and fill it with any drink you like. Water works just as well as anything else.</p>
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step-art"><img src="/assets/site/play/aim-point.jpg" alt="A green guarded by bunkers, with a yellow aim circle short of the flag" width="1000" height="700" loading="lazy" /></div>
+            <div class="step-body">
+              <span class="step-num">02</span>
+              <h3>Determine your shot</h3>
+              <p>Pick your club and flight. Wind, terrain and obstacles all change where the ball lands, and the aim point shows where a perfect drink sends it.</p>
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step-art">
+              <picture>
+                <source srcset="/assets/site/play/play-shot.jpg" media="(prefers-reduced-motion: reduce)" />
+                <img src="/assets/site/play/play-shot.webp" alt="A phone beside a glass: the drink level drops to the target zone on the screen" width="700" height="490" loading="lazy" />
+              </picture>
+            </div>
+            <div class="step-body">
+              <span class="step-num">03</span>
+              <h3>Play your shot</h3>
+              <p>Stand your phone next to your glass and set your starting level. Take one unbroken sip toward the target, mark where you landed, and see where the ball ends up.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Trophies ───────────────────────────────────────────────── -->
+    <section class="trophies section" aria-labelledby="trophies-title">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Your game, on the record</span>
+          <h2 id="trophies-title">Earn your pennants.</h2>
+          <p>Birdie Gang, The Bogey Bar, Eagle's Nest, Road Tripper and more. Every round counts toward something.</p>
+        </div>
+      </div>
+      <div class="marquee" role="img" aria-label="Trophy pennants: Ace Club, Birdie Gang, The Bogey Bar, Eagle's Nest, Beach Club, Double Bogey Disco, Albatross Association, The Streaker, Road Tripper, Oof Society, Bombs Away, The Player's Champ, Sea Dweller and Verified Scorer">
+        <div class="marquee-track">
+          <img src="/assets/site/trophies.jpg" alt="" width="2114" height="170" loading="lazy" />
+          <img src="/assets/site/trophies.jpg" alt="" width="2114" height="170" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Courses ──────────────────────────────────────────────────── -->
+    <section class="courses section" id="courses">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Courses</span>
+          <h2><span>2 to play anywhere.</span> <span>6 worth the drive.</span> <span class="more">More on the way.</span></h2>
+          <p>Location-based courses can only be played when you're there. Want to open a course at your place of business, or sponsor an event? <a href="#inquire">Inquire below.</a></p>
+        </div>
+
+        <ul class="logos">
+          <li><div class="course-card"><img src="/assets/courses/bga-links.jpg" alt="BGA Links logo" width="1200" height="700" loading="lazy" /></div><div class="name">BGA Links<span class="where">Anywhere</span></div></li>
+          <li><div class="course-card"><img src="/assets/courses/water-park-par-3-course.jpg" alt="Water Park Par 3 Course logo, a schooner" width="1200" height="700" loading="lazy" /></div><div class="name">Water Park<span class="where">Anywhere</span></div></li>
+          <li><div class="course-card"><img src="/assets/courses/maple-country-club.jpg" alt="Maple Country Club logo, a maple leaf" width="1200" height="700" loading="lazy" /></div><div class="name">Maple Country Club<span class="where">VT</span></div></li>
+          <li><div class="course-card"><img src="/assets/courses/northern-links.jpg" alt="Northern Links logo, a pine tree and a star" width="1200" height="700" loading="lazy" /></div><div class="name">Northern Links<span class="where">ME</span></div></li>
+          <li><div class="course-card"><img src="/assets/courses/ocean-state-country-club.jpg" alt="Ocean State Country Club monogram" width="1200" height="700" loading="lazy" /></div><div class="name">Ocean State Country Club<span class="where">RI</span></div></li>
+          <li><div class="course-card"><img src="/assets/courses/old-colony.jpg" alt="Old Colony logo, a tricorn hat" width="1200" height="700" loading="lazy" /></div><div class="name">Old Colony<span class="where">MA</span></div></li>
+          <li><div class="course-card"><img src="/assets/courses/purple-finch-country-club.jpg" alt="Purple Finch Country Club logo, a finch on a golf club" width="1200" height="700" loading="lazy" /></div><div class="name">Purple Finch Country Club<span class="where">NH</span></div></li>
+          <li><div class="course-card"><img src="/assets/courses/the-orchard.jpg" alt="The Orchard logo, an apple tree" width="1200" height="700" loading="lazy" /></div><div class="name">The Orchard<span class="where">NY</span></div></li>
+        </ul>
+
+        <div class="inquire" id="inquire">
+          <div class="inquire-intro">
+            <h3>Open a course or sponsor an event</h3>
+            <p>Put a Bev Golf course at your bar, restaurant, brewery or golf club, or put your name on an event like the Ace Race. Tell us what you have in mind and we'll get back to you.</p>
+          </div>
+          <form class="inquiry" novalidate>
+            <fieldset class="field full interest">
+              <legend>I'm interested in</legend>
+              <div class="choices">
+                <label><input type="radio" name="interest" value="course" /><span>Opening a course</span></label>
+                <label><input type="radio" name="interest" value="event" /><span>Sponsoring an event</span></label>
+                <label><input type="radio" name="interest" value="both" /><span>Both</span></label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="inq-name">Name</label>
+              <input id="inq-name" name="name" autocomplete="name" required maxlength="120" />
+            </div>
+            <div class="field">
+              <label for="inq-email">Email</label>
+              <input id="inq-email" type="email" name="email" autocomplete="email" inputmode="email" required maxlength="254" />
+            </div>
+            <div class="field full">
+              <label for="inq-business">Business</label>
+              <input id="inq-business" name="business" autocomplete="organization" required maxlength="160" placeholder="Name and town" />
+            </div>
+            <div class="field full">
+              <label for="inq-message">Tell us about it <span class="opt">(optional)</span></label>
+              <textarea id="inq-message" name="message" rows="4" maxlength="1000" placeholder="What kind of business is it, and what do you have in mind?"></textarea>
+            </div>
+            <label class="hp" aria-hidden="true">Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
+            <div class="actions full">
+              <button class="btn btn-ink" type="submit">Send inquiry</button>
+              <p class="inquiry-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap any-drink">
+      <p><strong>Any drink works:</strong> water, sports drinks, soda, or anything you like. If you play with alcohol, you need to be of legal drinking age. Know your limits, and never drink and drive.</p>
+    </div>
+    <div class="wrap foot">
+      <img src="/assets/site/bga-word-white.png" alt="BGA" width="48" height="22" />
+      <nav aria-label="Legal">
+        <a href="/support.html">Support</a>
+        <a href="/privacy-policy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms &amp; Conditions</a>
+        <a href="/guidelines.html">Community Guidelines</a>
+      </nav>
+      <span class="copy">© 2026 Bev Golf Association</span>
+    </div>
+  </footer>
+
+  <script>
+    // Launch-update sign-ups go straight into Supabase (public.launch_signups,
+    // bga-app migration 20261125_launch_signups.sql). The publishable key makes
+    // this request `anon`, which may insert an email and nothing else.
+    // return=minimal matters: anon can't read the table, so asking for the row
+    // back would be refused.
+    (function () {
+      var ENDPOINT = 'https://bnkuwvxpyvukrseuznwf.supabase.co/rest/v1/launch_signups';
+      var KEY = 'sb_publishable_QwC4WxPteI2hRxS0HnCY-w_Ped8U-vl';
+      var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+      var DONE = 'bga-launch-signup';
+
+      // The header's sign-up. Until the app is out the email field and its
+      // button are what show; set APP_STORE_URL on launch day and the form is
+      // replaced by the design's "Download the App" button.
+      var APP_STORE_URL = '';
+      var form = document.querySelector('form.signup');
+      var input = form.querySelector('input[type=email]');
+      var button = form.querySelector('button[type=submit]');
+      var status = form.querySelector('.signup-status');
+
+      if (APP_STORE_URL) {
+        var link = document.createElement('a');
+        link.className = 'btn-hero'; link.href = APP_STORE_URL; link.textContent = 'Download the App';
+        form.replaceWith(link);
+      }
+
+      function showDone(email) {
+        form.classList.add('done');
+        status.dataset.kind = 'ok';
+        status.textContent = "You're on the list" + (email ? ' as ' + email : '') + ". We'll email you when Bev Golf launches.";
+      }
+
+      try { var already = localStorage.getItem(DONE); if (already && !APP_STORE_URL) showDone(already); } catch (e) {}
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var email = input.value.trim();
+        status.dataset.kind = '';
+        status.textContent = '';
+
+        // Bots fill every field; people never see this one.
+        if (form.querySelector('input[name=company]').value) { showDone(''); return; }
+
+        if (!EMAIL.test(email) || email.length > 254) {
+          status.dataset.kind = 'err';
+          status.textContent = "That email doesn't look right. Check it and try again.";
+          input.focus();
+          return;
+        }
+
+        button.disabled = true;
+        var label = button.textContent;
+        button.textContent = 'Signing you up…';
+
+        fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'apikey': KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+          body: JSON.stringify({ email: email, source: form.dataset.source || 'site' })
+        }).then(function (res) {
+          // 409 is the unique index: already on the list, which is success.
+          if (res.ok || res.status === 409) {
+            try { localStorage.setItem(DONE, email); } catch (e) {}
+            showDone(email);
+            return;
+          }
+          throw new Error('HTTP ' + res.status);
+        }).catch(function () {
+          status.dataset.kind = 'err';
+          status.innerHTML = 'We couldn\u2019t sign you up just now. Try again in a minute, or email <a href="mailto:support@bevgolf.app">support@bevgolf.app</a>.';
+        }).finally(function () {
+          button.disabled = false;
+          button.textContent = label;
+        });
+      });
+
+      // The nav. It marks the section you're in (the last one whose top has
+      // passed a third of the way down the window, or the last one at the
+      // very bottom), slides its white selection there, turns dark once the
+      // header has gone under it, and on phones opens and closes its menu.
+      var nav = document.querySelector('.segments');
+      var toggle = nav.querySelector('.seg-toggle');
+      var list = nav.querySelector('.seg-list');
+      var currentLabel = nav.querySelector('.seg-current');
+      var links = [].slice.call(list.querySelectorAll('a'));
+      var targets = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+      var hero = document.getElementById('top');
+      var phones = document.querySelector('.phones');
+      var stillMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      var thumb = document.createElement('span');
+      thumb.className = 'seg-thumb';
+      thumb.setAttribute('aria-hidden', 'true');
+      list.prepend(thumb);
+
+      var active = -1;
+      // A tapped item wins until the scroll it started has finished, so the
+      // selection goes straight there instead of stepping through each section
+      // on the way.
+      var lockedTo = -1, unlockTimer = 0;
+
+      function placeThumb(instant) {
+        var link = links[active];
+        if (!link || !link.offsetWidth) return;   // hidden (the phone menu is closed)
+        if (instant) thumb.classList.add('instant');
+        thumb.style.width = link.offsetWidth + 'px';
+        thumb.style.transform = 'translateX(' + link.offsetLeft + 'px)';
+        if (instant) { void thumb.offsetWidth; thumb.classList.remove('instant'); }
+      }
+
+      function setActive(i, instant) {
+        if (i === active && !instant) return;
+        var first = active < 0;
+        active = i;
+        links.forEach(function (a, j) {
+          if (j === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+        });
+        currentLabel.textContent = links[i].textContent;
+        placeThumb(instant || first);
+      }
+
+      function sectionInView() {
+        var line = window.innerHeight / 3, found = 0;
+        targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top <= line) found = i; });
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) found = targets.length - 1;
+        return found;
+      }
+
+      function update() {
+        nav.classList.toggle('solid', hero.getBoundingClientRect().bottom <= nav.getBoundingClientRect().bottom);
+        setActive(lockedTo >= 0 ? lockedTo : sectionInView());
+
+        // Parallax, only while the header is on screen.
+        if (stillMotion.matches) {
+          phones.style.removeProperty('--lag-water-park');
+          phones.style.removeProperty('--lag-maple');
+        } else {
+          var y = Math.max(0, Math.min(window.scrollY, hero.offsetHeight));
+          phones.style.setProperty('--lag-water-park', (y * 0.16).toFixed(1) + 'px');
+          phones.style.setProperty('--lag-maple', (y * 0.08).toFixed(1) + 'px');
+        }
+      }
+
+      function unlockSoon() {
+        clearTimeout(unlockTimer);
+        unlockTimer = setTimeout(function () { lockedTo = -1; update(); }, 180);
+      }
+
+      var queued = false;
+      window.addEventListener('scroll', function () {
+        if (lockedTo >= 0) unlockSoon();
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () { queued = false; update(); });
+      }, { passive: true });
+      window.addEventListener('resize', function () { update(); placeThumb(true); });
+      // Mulish changes the items' widths once it loads; put the selection back.
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeThumb(true); });
+      update();
+
+      function setMenu(open) {
+        nav.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+      }
+      toggle.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
+      links.forEach(function (a, i) {
+        a.addEventListener('click', function () {
+          setMenu(false);
+          lockedTo = i;
+          setActive(i);
+          unlockSoon();
+        });
+      });
+      document.addEventListener('click', function (e) { if (!nav.contains(e.target)) setMenu(false); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); toggle.focus(); }
+      });
+
+      // Course cards: tilt toward the pointer, up to 5° at a corner, and put
+      // the glare under it. Measured off the card's untilted box (its <li>),
+      // so the tilt itself doesn't move the target.
+      var MAX_TILT = 5;
+      var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+      [].forEach.call(document.querySelectorAll('.logos li'), function (li) {
+        var card = li.querySelector('.course-card');
+        var frame = 0, x = 0, y = 0;
+        function apply() {
+          frame = 0;
+          var r = li.getBoundingClientRect();
+          var px = Math.min(1, Math.max(0, (x - r.left) / r.width));
+          var py = Math.min(1, Math.max(0, (y - r.top) / card.offsetHeight));
+          card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+          card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+          if (stillMotion.matches) return;
+          // Top half tips the top edge toward you (negative rotateX); the
+          // right half does the same for the right edge (negative rotateY).
+          card.style.setProperty('--rx', ((py - .5) * 2 * MAX_TILT).toFixed(2) + 'deg');
+          card.style.setProperty('--ry', (-(px - .5) * 2 * MAX_TILT).toFixed(2) + 'deg');
+        }
+        li.addEventListener('pointerenter', function () { if (finePointer.matches) card.classList.add('tracking'); });
+        li.addEventListener('pointermove', function (e) {
+          if (!finePointer.matches || e.pointerType === 'touch') return;
+          x = e.clientX; y = e.clientY;
+          if (!frame) frame = requestAnimationFrame(apply);
+        });
+        li.addEventListener('pointerleave', function () {
+          if (frame) { cancelAnimationFrame(frame); frame = 0; }
+          card.classList.remove('tracking');
+          card.style.setProperty('--rx', '0deg');
+          card.style.setProperty('--ry', '0deg');
+        });
+      });
+
+      // Business inquiries (open a course, sponsor an event) go to the
+      // business-inquiry edge function (bga-app), which keeps them and emails
+      // them to aaron@bevgolf.app.
+      var INQUIRY = 'https://bnkuwvxpyvukrseuznwf.supabase.co/functions/v1/business-inquiry';
+      var inq = document.querySelector('form.inquiry');
+      var inqButton = inq.querySelector('button[type=submit]');
+      var inqStatus = inq.querySelector('.inquiry-status');
+      var FIELD = { interest: "what you're interested in", name: 'your name', email: 'your email', business: 'your business', message: 'your message' };
+
+      function inqError(msg, field) {
+        inqStatus.dataset.kind = 'err';
+        inqStatus.innerHTML = msg;
+        if (field === 'interest') {
+          inq.querySelector('fieldset.interest').setAttribute('aria-invalid', 'true');
+          inq.querySelector('input[name=interest]').focus();
+        } else if (field) {
+          var el = inq.elements[field];
+          el.setAttribute('aria-invalid', 'true');
+          el.focus();
+        }
+      }
+
+      function clearInvalid(e) {
+        e.target.removeAttribute('aria-invalid');
+        var set = e.target.closest('fieldset');
+        if (set) set.removeAttribute('aria-invalid');
+      }
+      inq.addEventListener('input', clearInvalid);
+      inq.addEventListener('change', clearInvalid);
+
+      inq.addEventListener('submit', function (e) {
+        e.preventDefault();
+        inqStatus.dataset.kind = '';
+        inqStatus.textContent = '';
+        var chosen = inq.querySelector('input[name=interest]:checked');
+        var v = {
+          interest: chosen ? chosen.value : '',
+          name: inq.elements.name.value.trim(),
+          email: inq.elements.email.value.trim(),
+          business: inq.elements.business.value.trim(),
+          message: inq.elements.message.value.trim(),
+          company: inq.elements.company.value
+        };
+        if (!v.interest) return inqError("Choose what you're interested in.", 'interest');
+        if (!v.name) return inqError('Add your name.', 'name');
+        if (!EMAIL.test(v.email)) return inqError("That email doesn't look right.", 'email');
+        if (!v.business) return inqError('Add your business.', 'business');
+
+        inqButton.disabled = true;
+        inqButton.textContent = 'Sending…';
+
+        fetch(INQUIRY, {
+          method: 'POST',
+          headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify(v)
+        }).then(function (res) {
+          if (res.ok) {
+            var done = document.createElement('p');
+            done.className = 'inquiry-done';
+            done.setAttribute('role', 'status');
+            done.textContent = 'Thanks, ' + v.name.split(' ')[0] + ". We'll be in touch at " + v.email + '.';
+            inq.replaceChildren(done);
+            return;
+          }
+          return res.json().catch(function () { return {}; }).then(function (j) {
+            if (res.status === 429) return inqError("You've sent a few already. We'll be in touch soon.");
+            if (res.status === 400 && j.field) return inqError('Check ' + (FIELD[j.field] || 'the form') + ' and try again.', j.field);
+            throw new Error('HTTP ' + res.status);
+          });
+        }).catch(function () {
+          inqError('We couldn’t send that just now. Try again in a minute, or email <a href="mailto:support@bevgolf.app">support@bevgolf.app</a>.');
+        }).finally(function () {
+          inqButton.disabled = false;
+          inqButton.textContent = 'Send inquiry';
+        });
+      });
+
+    })();
+  </script>
 </body>
 </html>
