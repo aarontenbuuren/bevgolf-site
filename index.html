@@ -179,7 +179,7 @@
     @media (max-width: 560px) { .hero .lede { font-size: 17px; line-height: 23px; } }
 
     /* Buttons-Basic (2:1028): 64 tall, Header-03 type. Until the App Store
-       link exists it opens the launch-updates sign-up in its place. */
+       link exists, the launch-updates sign-up shows here instead. */
     .hero-cta { margin-top: 32px; width: 100%; display: flex; flex-direction: column; align-items: center; scroll-margin-top: 24px; }
     .btn-hero {
       display: inline-flex; align-items: center; justify-content: center; height: 64px; padding: 0 24px;
@@ -416,13 +416,12 @@
       <p class="lede">Bev Golf is a golf game you play with your glass. Line up the shot on your phone, then drink down to the target line. The closer you land, the better you hit it.</p>
 
       <div class="hero-cta" id="signup">
-        <button class="btn-hero" type="button" data-cta>Get launch updates</button>
-        <form class="signup" data-source="hero" novalidate hidden>
+        <form class="signup" data-source="hero" novalidate>
           <div class="signup-row">
             <label class="sr-only" for="email">Email address</label>
             <input id="email" type="email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required maxlength="254" />
             <label class="hp" aria-hidden="true">Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
-            <button class="btn-hero" type="submit">Notify me</button>
+            <button class="btn-hero" type="submit">Get launch updates</button>
           </div>
           <p class="signup-status" role="status" aria-live="polite"></p>
           <p class="signup-note">One email when Bev Golf hits the App Store. No spam, and you can leave the list any time. <a href="/privacy-policy.html">Privacy</a></p>
@@ -577,11 +576,10 @@
       var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
       var DONE = 'bga-launch-signup';
 
-      // The header's button. Before the app is out it opens the sign-up in
-      // its own place; set APP_STORE_URL on launch day and it becomes the
-      // design's "Download the App" link instead.
+      // The header's sign-up. Until the app is out the email field and its
+      // button are what show; set APP_STORE_URL on launch day and the form is
+      // replaced by the design's "Download the App" button.
       var APP_STORE_URL = '';
-      var cta = document.querySelector('[data-cta]');
       var form = document.querySelector('form.signup');
       var input = form.querySelector('input[type=email]');
       var button = form.querySelector('button[type=submit]');
@@ -590,15 +588,10 @@
       if (APP_STORE_URL) {
         var link = document.createElement('a');
         link.className = 'btn-hero'; link.href = APP_STORE_URL; link.textContent = 'Download the App';
-        cta.replaceWith(link); form.remove();
-      } else {
-        cta.addEventListener('click', function () {
-          cta.hidden = true; form.hidden = false; input.focus();
-        });
+        form.replaceWith(link);
       }
 
       function showDone(email) {
-        cta.hidden = true; form.hidden = false;
         form.classList.add('done');
         status.dataset.kind = 'ok';
         status.textContent = "You're on the list" + (email ? ' as ' + email : '') + ". We'll email you when Bev Golf launches.";
