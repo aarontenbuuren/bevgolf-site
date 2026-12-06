@@ -256,6 +256,29 @@
     @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
 
 
+    /* ── Trophies ─────────────────────────────────────────────────────────
+       Straight after How to Play, on the same dark bluegreen: the pennant
+       strip has that colour baked in (assets/site/trophies.jpg), so the two
+       read as one band. The strip is two copies end to end, sliding left by
+       one copy's width on a loop; it pauses under the pointer. */
+    .trophies { background: var(--ink); color: #fff; padding-top: 0; }
+    .trophies .eyebrow { color: var(--mint); }
+    .trophies .section-head p { color: var(--on-dark-soft); }
+    .marquee {
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+    .marquee-track { display: flex; width: max-content; animation: pennants 60s linear infinite; }
+    .marquee-track img { height: clamp(120px, 12vw, 170px); width: auto; max-width: none; }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    @keyframes pennants { to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) {
+      .marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+      .marquee-track { animation: none; }
+      .marquee-track img + img { display: none; }
+    }
+
     /* ── Courses ──────────────────────────────────────────────────────── */
     .courses { background: #fff; }
     .courses .eyebrow { color: var(--teal); }
@@ -484,6 +507,23 @@
               <p>Stand your phone next to your glass and set your starting level. Take one unbroken sip toward the target, mark where you landed, and see where the ball ends up.</p>
             </div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Trophies ───────────────────────────────────────────────── -->
+    <section class="trophies section" aria-labelledby="trophies-title">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Your game, on the record</span>
+          <h2 id="trophies-title">Earn your pennants.</h2>
+          <p>Birdie Gang, The Bogey Bar, Eagle's Nest, Road Tripper and more. Every round counts toward something.</p>
+        </div>
+      </div>
+      <div class="marquee" role="img" aria-label="Trophy pennants: Ace Club, Birdie Gang, The Bogey Bar, Eagle's Nest, Beach Club, Double Bogey Disco, Albatross Association, The Streaker, Road Tripper, Oof Society, Bombs Away, The Player's Champ, Sea Dweller and Verified Scorer">
+        <div class="marquee-track">
+          <img src="/assets/site/trophies.jpg" alt="" width="2114" height="170" loading="lazy" />
+          <img src="/assets/site/trophies.jpg" alt="" width="2114" height="170" loading="lazy" />
         </div>
       </div>
     </section>

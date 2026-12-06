@@ -44,6 +44,9 @@ when a course is added.
   (8.8 MB) as an animated WebP: rows 230-1650 kept, the left edge mirrored to
   widen it, every second frame with their times added together, 700x490.
   `play-shot.jpg` is one frame of it, shown instead under Reduce Motion.
+- `trophies.jpg`: a strip of 14 of the app's trophy pennants
+  (`assets/trophy_*.png`), drawn on the section's background colour
+  (`#06312c`) so it carries no transparency. The page slides two copies of it.
 - `og.jpg`: the 1200×630 link preview for the home page, drawn from the
   header (`_og` isn't kept; rebuild it from the header if that changes).
 
