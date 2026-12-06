@@ -31,10 +31,12 @@ when a course is added.
 
 **Where the pictures come from** (all in `assets/site/`):
 
-- `holes/hero-maple-1.jpg`: the hole on the hero's phone, drawn from the app's
-  `src/data/holes.ts` by bga-app `tools/site-art/render-holes.mjs` (usage at
-  the top of that file, which gives this one's settings). Re-render rather
-  than hand-edit if the hole changes.
+- `hero/`: the header, from Figma "BGA - Website" › Desktop - 3 (node 2:650).
+  `logo-wordmark.svg` and `logo-mark.svg` are the frame's Logo_BGA-Full
+  export, unchanged; Figma's texture effect on it isn't exported, so the page
+  rebuilds it with an SVG filter (`#logo-texture`). The phones are each a
+  device frame plus an app screenshot from the same frame, at twice their
+  on-screen size as WebP.
 - `play/`: the app's How to Play art (`assets/Images/LearnToPlay`), each at
   10:7 so the three cards line up. `prep.jpg` has its own background mirrored
   above and below (the bottles sit at its edges, so it can't be cropped);
@@ -42,6 +44,7 @@ when a course is added.
   (8.8 MB) as an animated WebP: rows 230-1650 kept, the left edge mirrored to
   widen it, every second frame with their times added together, 700x490.
   `play-shot.jpg` is one frame of it, shown instead under Reduce Motion.
-- `og.jpg`: the 1200×630 link preview for the home page.
+- `og.jpg`: the 1200×630 link preview for the home page, drawn from the
+  header (`_og` isn't kept; rebuild it from the header if that changes).
 
 Course logos reuse `assets/courses/`, which the link-preview build owns.
