@@ -284,7 +284,15 @@
     @media (max-width: 1180px) { .fl { --k: .9; --s: .86; } }
     @media (max-width: 900px) { .fl { --k: .9; --s: .7; } }
     @media (max-width: 640px) {
-      .fl { --px: var(--xm); --py: var(--ym); --k: 1; --s: var(--sm); }
+      /* Phones: fewer pieces, kept off the screenshots. Most sit from the
+         top of the phones (--phones-top, measured by the script, so they
+         hold however the words wrap); .m-top ones from the top of the
+         header. --xm is at a 390-wide screen and spreads with the width. */
+      .fl {
+        --s: var(--sm);
+        left: calc(50% + var(--xm) * 100vw / 390); top: calc(var(--phones-top, 400px) + var(--ym) * 1px);
+      }
+      .fl.m-top { top: calc(var(--ym) * 1px); }
       .fl.no-m { display: none; }
       .fl.m-front { z-index: 2; }
       .fl.m-front .fl-in { filter: drop-shadow(0 10px 12px rgba(6,49,44,.16)); }
@@ -540,11 +548,11 @@
          lags the scroll. These sit behind the words and phones; .front ones,
          after the column, sit over them. --xm/--ym/--sm place it on phones,
          where .m-front brings it forward and .no-m ones sit out. -->
-    <div class="fl" aria-hidden="true" style="--x:-561;--y:837;--w:415;--rz:-9;--rx:9;--ry:-14;--b:6px;--o:0.2;--d:0.05;--i:0;--xm:-150;--ym:790;--sm:0.6"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/coin.webp" alt="" width="390" height="461" decoding="async" fetchpriority="low" /></div></div></div>
-    <div class="fl" aria-hidden="true" style="--x:-340;--y:777;--w:112;--rz:-15;--rx:12;--ry:14;--b:2px;--o:0.5;--d:0.3;--i:2;--xm:-168;--ym:640;--sm:0.45"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/sticker-even.webp" alt="" width="336" height="336" decoding="async" fetchpriority="low" /></div></div></div>
-    <div class="fl m-front" aria-hidden="true" style="--x:443;--y:659;--w:307;--rz:13.6;--rx:6;--ry:-13;--d:0.55;--i:3;--xm:118;--ym:670;--sm:0.48"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/scorepost.webp" alt="" width="921" height="932" decoding="async" fetchpriority="low" /></div></div></div>
-    <div class="fl m-front" aria-hidden="true" style="--x:-523;--y:353;--w:147;--rz:15;--rx:10;--ry:-18;--d:0.6;--i:4;--xm:-166;--ym:560;--sm:0.45"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/pennant-double-bogey-disco.webp" alt="" width="450" height="510" decoding="async" fetchpriority="low" /></div></div></div>
-    <div class="fl" aria-hidden="true" style="--x:597;--y:342;--w:149.5;--rz:8;--rx:-6;--ry:-16;--d:0.7;--i:5;--xm:150;--ym:66;--sm:0.42"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/coin.webp" alt="" width="390" height="461" decoding="async" fetchpriority="low" /></div></div></div>
+    <div class="fl" aria-hidden="true" style="--x:-561;--y:837;--w:415;--rz:-9;--rx:9;--ry:-14;--b:6px;--o:0.2;--d:0.05;--i:0;--xm:-150;--ym:380;--sm:0.6"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/coin.webp" alt="" width="390" height="461" decoding="async" fetchpriority="low" /></div></div></div>
+    <div class="fl no-m" aria-hidden="true" style="--x:-340;--y:777;--w:112;--rz:-15;--rx:12;--ry:14;--b:2px;--o:0.5;--d:0.3;--i:2"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/sticker-even.webp" alt="" width="336" height="336" decoding="async" fetchpriority="low" /></div></div></div>
+    <div class="fl no-m" aria-hidden="true" style="--x:443;--y:659;--w:307;--rz:13.6;--rx:6;--ry:-13;--d:0.55;--i:3"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/scorepost.webp" alt="" width="921" height="932" decoding="async" fetchpriority="low" /></div></div></div>
+    <div class="fl no-m" aria-hidden="true" style="--x:-523;--y:353;--w:147;--rz:15;--rx:10;--ry:-18;--d:0.6;--i:4"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/pennant-double-bogey-disco.webp" alt="" width="450" height="510" decoding="async" fetchpriority="low" /></div></div></div>
+    <div class="fl m-top" aria-hidden="true" style="--x:597;--y:342;--w:149.5;--rz:8;--rx:-6;--ry:-16;--d:0.7;--i:5;--xm:150;--ym:52;--sm:0.5"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/coin.webp" alt="" width="390" height="461" decoding="async" fetchpriority="low" /></div></div></div>
 
     <div class="hero-inner">
       <h1>Pour. Par. Repeat.</h1>
@@ -572,8 +580,8 @@
       </div>
     </div>
 
-    <div class="fl front" aria-hidden="true" style="--x:443;--y:94;--w:56;--rz:15;--rx:-8;--ry:-12;--b:1.5px;--d:0.2;--i:1;--xm:168;--ym:405;--sm:0.8"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/sticker-minus3.webp" alt="" width="336" height="336" decoding="async" fetchpriority="low" /></div></div></div>
-    <div class="fl front" aria-hidden="true" style="--x:-330;--y:503;--w:82;--rz:-15;--rx:-8;--ry:17;--d:0.75;--i:6;--xm:-170;--ym:420;--sm:0.5"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/sticker-minus1.webp" alt="" width="336" height="336" decoding="async" fetchpriority="low" /></div></div></div>
+    <div class="fl front m-back" aria-hidden="true" style="--x:443;--y:94;--w:56;--rz:15;--rx:-8;--ry:-12;--b:1.5px;--d:0.2;--i:1;--xm:-25;--ym:20;--sm:0.9"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/sticker-minus3.webp" alt="" width="336" height="336" decoding="async" fetchpriority="low" /></div></div></div>
+    <div class="fl front m-back" aria-hidden="true" style="--x:-330;--y:503;--w:82;--rz:-15;--rx:-8;--ry:17;--d:0.75;--i:6;--xm:-150;--ym:16;--sm:0.65"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/sticker-minus1.webp" alt="" width="336" height="336" decoding="async" fetchpriority="low" /></div></div></div>
     <div class="fl front no-m" aria-hidden="true" style="--x:300;--y:430;--w:112;--rz:15;--rx:9;--ry:-14;--d:0.8;--i:7"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/sticker-minus2.webp" alt="" width="336" height="333" decoding="async" fetchpriority="low" /></div></div></div>
   </header>
 
@@ -1071,6 +1079,16 @@
       });
       var still = window.matchMedia('(prefers-reduced-motion: reduce)');
       var mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+      // Where the phones start, for the pieces placed from there on small screens.
+      var phonesWindow = document.querySelector('.phones-window');
+      function measure() {
+        var top = phonesWindow.getBoundingClientRect().top - hero.getBoundingClientRect().top;
+        hero.style.setProperty('--phones-top', Math.round(top) + 'px');
+      }
+      measure();
+      window.addEventListener('resize', measure);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 
       var started = false;
       function go() {
