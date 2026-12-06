@@ -35,8 +35,13 @@ when a course is added.
   `src/data/holes.ts` by bga-app `tools/site-art/render-holes.mjs` (usage at
   the top of that file, which gives this one's settings). Re-render rather
   than hand-edit if the hole changes.
-- `play/aim-point.jpg`: the app's Learn to Play aim-point art
-  (`assets/Images/LearnToPlay`).
+- `play/`: the app's How to Play art (`assets/Images/LearnToPlay`), each at
+  10:7 so the three cards line up. `prep.jpg` has its own background mirrored
+  above and below (the bottles sit at its edges, so it can't be cropped);
+  `aim-point.jpg` is trimmed top and bottom. `play-shot.webp` is `Step4.gif`
+  (8.8 MB) as an animated WebP: rows 230-1650 kept, the left edge mirrored to
+  widen it, every second frame with their times added together, 700x490.
+  `play-shot.jpg` is one frame of it, shown instead under Reduce Motion.
 - `og.jpg`: the 1200×630 link preview for the home page.
 
 Course logos reuse `assets/courses/`, which the link-preview build owns.

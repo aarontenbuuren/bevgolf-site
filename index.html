@@ -189,30 +189,20 @@
       .hit { animation: none; opacity: 1; }
     }
 
-    /* ── How it plays ─────────────────────────────────────────────────── */
+    /* ── How to play ──────────────────────────────────────────────────── */
     .how { background: var(--paper); }
     .how .eyebrow { color: var(--teal); }
     .how .section-head p { color: var(--text-soft); }
     .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
     .step { background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 1px 0 rgba(6,49,44,.06), 0 18px 40px -28px rgba(6,49,44,.35); }
-    .step-art { aspect-ratio: 4 / 3; background: var(--ink); overflow: hidden; }
-    .step-art > img, .step-art > svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .step-art { aspect-ratio: 10 / 7; background: var(--mint); overflow: hidden; }
+    .step-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .step-body { padding: 22px 24px 26px; }
     .step-num { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--teal); }
     .step h3 { font-size: 22px; font-weight: 800; margin: 4px 0 8px; }
     .step p { color: var(--text-soft); font-size: 16px; }
-    @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } .step-art { aspect-ratio: 16 / 10; } }
+    @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
 
-    .card-art { display: grid; place-items: center; height: 100%; padding: 18px; background: radial-gradient(circle at 50% 0%, rgba(58,158,152,.35), transparent 70%), var(--ink); }
-    .scorecard { width: min(340px, 100%); background: var(--paper); color: var(--ink); border-radius: 14px; padding: 14px 16px 12px; box-shadow: 0 20px 40px -20px rgba(0,0,0,.6); }
-    .scorecard b { display: block; font-weight: 800; font-size: 14px; margin-bottom: 6px; }
-    .scorecard table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 13px; text-align: center; }
-    .scorecard th { font-family: 'Mulish', sans-serif; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-soft); text-align: left; padding: 6px 0; }
-    .scorecard td { padding: 6px 0; border-top: 1px solid rgba(6,49,44,.1); }
-    .scorecard tr:first-child td, .scorecard tr:first-child th { border-top: 0; }
-    .scorecard .tot { background: rgba(6,49,44,.05); }
-    .scorecard .birdie { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; box-shadow: 0 0 0 2px #dc192e; color: #dc192e; }
-    .scorecard .under { color: #dc192e; }
 
     /* ── Courses ──────────────────────────────────────────────────────── */
     .courses { background: var(--sand); }
@@ -360,78 +350,47 @@
       </div>
     </section>
 
-    <!-- ── How it plays ─────────────────────────────────────────────── -->
+    <!-- ── How to play ──────────────────────────────────────────────
+         The three pictures are the app's own How to Play art
+         (bga-app assets/Images/LearnToPlay), at 10:7. -->
     <section class="how section" id="how">
       <div class="wrap">
         <div class="section-head">
-          <span class="eyebrow">How it plays</span>
-          <h2>Pour. Par. Repeat.</h2>
+          <span class="eyebrow">Pour. Par. Repeat.</span>
+          <h2>How to play</h2>
           <p>Real golf: clubs, wind, bunkers, water and trees. The only difference is how you swing.</p>
         </div>
 
         <div class="steps">
           <article class="step">
-            <div class="step-art"><img src="/assets/site/play/aim-point.jpg" alt="A green guarded by bunkers, with a yellow aim circle short of the flag" width="1000" height="750" loading="lazy" /></div>
+            <div class="step-art"><img src="/assets/site/play/prep.jpg" alt="A plastic bottle, a pint glass and a glass bottle" width="1000" height="700" loading="lazy" /></div>
             <div class="step-body">
               <span class="step-num">01</span>
-              <h3>Line it up</h3>
-              <p>Pick a club and a flight, then set your aim point. Wind, lies and hazards all change the shot.</p>
+              <h3>Prep</h3>
+              <p>Grab a clear glass, bottle or container (a pint glass works best) and fill it with any drink you like. Water works just as well as anything else.</p>
             </div>
           </article>
 
           <article class="step">
-            <div class="step-art">
-              <svg viewBox="0 0 400 300" role="img" aria-label="A phone standing beside a glass, its target line level with the line on the glass" preserveAspectRatio="xMidYMid slice" style="background:radial-gradient(circle at 50% 30%, rgba(58,158,152,.35), transparent 70%)">
-                <rect x="0" y="262" width="400" height="38" fill="#0a3d37" />
-                <svg x="74" y="82" width="120" height="180" viewBox="0 0 120 180">
-                  <path d="M10 8 H110 L99 164 Q97 174 87 174 H33 Q23 174 21 164 Z" fill="rgba(255,255,255,.14)" />
-                  <g clip-path="url(#glass-inside)">
-                    <g class="liquid">
-                      <rect x="0" y="34" width="120" height="160" fill="url(#bev)" />
-                      <rect x="0" y="34" width="120" height="5" fill="#f7fffe" opacity=".85" />
-                    </g>
-                  </g>
-                  <line x1="4" y1="96" x2="116" y2="96" stroke="#e7ff91" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" />
-                  <path d="M10 8 H110 L99 164 Q97 174 87 174 H33 Q23 174 21 164 Z" fill="none" stroke="#86dbd1" stroke-width="5" stroke-linejoin="round" />
-                </svg>
-                <g transform="translate(218 64)">
-                  <rect x="0" y="0" width="98" height="198" rx="18" fill="#0d1715" stroke="#2d3b38" stroke-width="2" />
-                  <rect x="6" y="6" width="86" height="186" rx="13" fill="#12534b" />
-                  <rect x="36" y="12" width="26" height="7" rx="3.5" fill="#0d1715" />
-                  <text x="49" y="40" text-anchor="middle" fill="#c6fff8" font-family="Mulish, sans-serif" font-size="9" font-weight="800" letter-spacing="1">DRINK TO</text>
-                  <text x="49" y="51" text-anchor="middle" fill="#c6fff8" font-family="Mulish, sans-serif" font-size="9" font-weight="800" letter-spacing="1">THE LINE</text>
-                  <rect x="6" y="104" width="86" height="20" fill="#e7ff91" opacity=".28" />
-                  <line x1="6" y1="114" x2="92" y2="114" stroke="#e7ff91" stroke-width="3" />
-                  <rect x="18" y="160" width="62" height="20" rx="10" fill="#e7ff91" />
-                  <text x="49" y="173.5" text-anchor="middle" fill="#06312c" font-family="Mulish, sans-serif" font-size="9" font-weight="800">SUBMIT</text>
-                </g>
-                <line x1="60" y1="178" x2="340" y2="178" stroke="#e7ff91" stroke-width="1.5" stroke-dasharray="3 5" opacity=".6" />
-              </svg>
-            </div>
+            <div class="step-art"><img src="/assets/site/play/aim-point.jpg" alt="A green guarded by bunkers, with a yellow aim circle short of the flag" width="1000" height="700" loading="lazy" /></div>
             <div class="step-body">
               <span class="step-num">02</span>
-              <h3>Drink to the line</h3>
-              <p>Stand your phone next to your glass and take one sip. Stop right on the line and the ball goes where you aimed.</p>
+              <h3>Determine your shot</h3>
+              <p>Pick your club and flight. Wind, terrain and obstacles all change where the ball lands, and the aim point shows where a perfect drink sends it.</p>
             </div>
           </article>
 
           <article class="step">
             <div class="step-art">
-              <div class="card-art">
-                <div class="scorecard" role="img" aria-label="Scorecard at Maple Country Club: 4, 2, 5 against par 4, 3, 5, one under">
-                  <b>Maple Country Club</b>
-                  <table>
-                    <tr><th>Hole</th><td>1</td><td>2</td><td>3</td><td class="tot">Tot</td></tr>
-                    <tr><th>Par</th><td>4</td><td>3</td><td>5</td><td class="tot">12</td></tr>
-                    <tr><th>You</th><td>4</td><td><span class="birdie">2</span></td><td>5</td><td class="tot under">−1</td></tr>
-                  </table>
-                </div>
-              </div>
+              <picture>
+                <source srcset="/assets/site/play/play-shot.jpg" media="(prefers-reduced-motion: reduce)" />
+                <img src="/assets/site/play/play-shot.webp" alt="A phone beside a glass: the drink level drops to the target zone on the screen" width="700" height="490" loading="lazy" />
+              </picture>
             </div>
             <div class="step-body">
               <span class="step-num">03</span>
-              <h3>Post your card</h3>
-              <p>Finish the hole, post your score, and take on your friends head to head.</p>
+              <h3>Play your shot</h3>
+              <p>Stand your phone next to your glass and set your starting level. Take one unbroken sip toward the target, mark where you landed, and see where the ball ends up.</p>
             </div>
           </article>
         </div>
