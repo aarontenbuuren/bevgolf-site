@@ -93,8 +93,14 @@
     .hero {
       position: relative; overflow: hidden; isolation: isolate;
       background: var(--bluegreen); color: #fff;
-      padding-top: 40px;
+      /* The height of the window: the phones get whatever's left and run off
+         the bottom, as they do off the frame in Figma. Taller only when the
+         words alone need it. */
+      display: flex; flex-direction: column;
+      min-height: 100vh; min-height: 100svh;
+      padding-top: 144px;   /* the fixed nav's 40 + 40, then Figma's 64 */
     }
+    @media (max-width: 640px) { .hero { padding-top: 100px; } }
     /* Logo_BGA-Full, black at 7%: 1853 × 1482.4 at 1440, centred, 251.4 above
        the top. In Figma a texture effect turns it into grainy clouds; the
        export leaves the effect out, so #logo-texture below rebuilds it (blur,
@@ -106,24 +112,53 @@
       transform: translateX(-50%); opacity: .07; overflow: visible;
     }
 
-    /* SegmentController (2:1069): 600 × 40 at y 40. */
+    /* SegmentController (2:1069): 600 × 40, 40 from the top, and it stays
+       there as the page scrolls. Over the header it's Figma's clear pill;
+       over the light sections white on clear would vanish, so it turns dark
+       (.solid). On phones it's one pill, the current section, with a menu. */
     .segments {
-      display: flex; width: min(600px, calc(100% - 2 * var(--gutter))); margin: 0 auto;
+      position: fixed; z-index: 50; top: 40px; left: 50%; transform: translateX(-50%);
+      width: min(600px, calc(100% - 2 * var(--gutter)));
       padding: 3px; border: 1px solid var(--mint); border-radius: 999px;
       background: rgba(255,255,255,.08); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
     }
-    .segments a {
+    .segments.solid {
+      background: rgba(6,49,44,.82); border-color: rgba(134,219,209,.45); box-shadow: 0 16px 32px rgba(0,0,0,.1);
+      -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+    }
+    .seg-list { display: flex; }
+    .seg-list a {
       flex: 1 0 0; min-width: 0; height: 32px; display: flex; align-items: center; justify-content: center; padding: 8px;
       border-radius: 999px; color: #fff; text-decoration: none;
       font-size: 12px; font-weight: 700; line-height: 15px; white-space: nowrap;
       transition: background-color .15s ease;
     }
-    .segments a:hover { background: rgba(255,255,255,.12); }
-    .segments a[aria-current] { background: #fff; color: #000; box-shadow: 0 4px 4px rgba(0,0,0,.05); }
+    .seg-list a:hover { background: rgba(255,255,255,.12); }
+    .seg-list a[aria-current] { background: #fff; color: #000; box-shadow: 0 4px 4px rgba(0,0,0,.05); }
+    .seg-toggle { display: none; }
+    @media (max-width: 640px) {
+      .segments { top: 16px; width: auto; }
+      .seg-toggle {
+        display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 16px;
+        border: 0; border-radius: 999px; background: #fff; color: #000; cursor: pointer;
+        font: 700 13px/1 'Mulish', sans-serif; box-shadow: 0 4px 4px rgba(0,0,0,.05);
+      }
+      .seg-toggle svg { transition: transform .2s ease; }
+      .segments.open .seg-toggle svg { transform: rotate(180deg); }
+      .seg-list {
+        display: none; position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+        width: 220px; flex-direction: column; gap: 2px; padding: 6px; border-radius: 22px;
+        background: rgba(6,49,44,.94); border: 1px solid rgba(134,219,209,.45); box-shadow: 0 16px 32px rgba(0,0,0,.18);
+      }
+      .segments.open .seg-list { display: flex; }
+      .seg-list a { flex: none; height: 44px; font-size: 15px; }
+    }
 
     /* Frame 129 (2:690): an 800-wide column from y 144. */
     .hero-inner {
-      width: min(800px, calc(100% - 2 * var(--gutter))); margin: 0 auto; padding-top: 64px;
+      flex: 1 1 auto; min-height: 0;
+      width: min(800px, calc(100% - 2 * var(--gutter))); margin: 0 auto;
       display: flex; flex-direction: column; align-items: center; text-align: center;
     }
     .hero h1 { font-size: clamp(40px, 9vw, 72px); line-height: 1.111; font-weight: 800; }
@@ -178,8 +213,8 @@
     }
 
     /* Black (2:655): the two phones, 600 × 744.97, from 24 below the button.
-       The frame ends 418 into the group, so that's all that shows. */
-    .phones-window { margin-top: 24px; width: min(600px, 100%); aspect-ratio: 600 / 418; overflow: hidden; }
+       They fill the rest of the window and are cut where it ends. */
+    .phones-window { flex: 1 1 0; min-height: 160px; margin-top: 24px; width: min(600px, 100%); overflow: hidden; }
     .phones { position: relative; width: 100%; aspect-ratio: 600 / 744.9696044921875; }
     .phones img { position: absolute; max-width: none; }
     .phones .maple-frame { left: 51.4202%; top: 0.0957%; width: 48.5798%; height: 89.7321%; }
@@ -220,7 +255,7 @@
       display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: clamp(24px, 4vw, 56px);
       margin-top: clamp(40px, 5vw, 64px); padding: clamp(24px, 4vw, 44px);
       background: #fff; border-radius: 24px; box-shadow: 0 1px 0 rgba(6,49,44,.06), 0 18px 40px -28px rgba(6,49,44,.35);
-      scroll-margin-top: 24px;
+      scroll-margin-top: 104px;   /* clear of the fixed nav */
     }
     .inquire h3 { font-size: clamp(24px, 2.6vw, 30px); font-weight: 800; margin-bottom: 10px; }
     .inquire-intro p { color: var(--text-soft); }
@@ -285,6 +320,19 @@
 </head>
 <body>
 
+  <nav class="segments" aria-label="Sections">
+    <button class="seg-toggle" type="button" aria-expanded="false" aria-controls="seg-list">
+      <span class="sr-only">Section: </span><span class="seg-current">BGA</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </button>
+    <div class="seg-list" id="seg-list">
+      <a href="#top" aria-current="location">BGA</a>
+      <a href="#how">How to Play</a>
+      <a href="#courses">Courses</a>
+      <a href="#inquire">Inquire</a>
+    </div>
+  </nav>
+
   <!-- ── Header: Figma "BGA - Website" › Desktop - 3 ─────────────────── -->
   <header class="hero" id="top">
     <svg class="hero-logo" viewBox="0 0 1853 1482.4" aria-hidden="true" focusable="false">
@@ -306,13 +354,6 @@
         <image href="/assets/site/hero/logo-mark.svg" x="229.77" y="662.79" width="1482.4" height="723.253" preserveAspectRatio="none" />
       </g>
     </svg>
-
-    <nav class="segments" aria-label="Sections">
-      <a href="/" aria-current="page">BGA</a>
-      <a href="#how">How to Play</a>
-      <a href="#courses">Courses</a>
-      <a href="#inquire">Inquire</a>
-    </nav>
 
     <div class="hero-inner">
       <h1>Pour. Par. Repeat.</h1>
@@ -548,6 +589,47 @@
           button.disabled = false;
           button.textContent = label;
         });
+      });
+
+      // The nav. It marks the section you're in (the last one whose top has
+      // passed a third of the way down the window, or the last one at the
+      // very bottom), turns dark once the header has gone under it, and on
+      // phones opens and closes its menu.
+      var nav = document.querySelector('.segments');
+      var toggle = nav.querySelector('.seg-toggle');
+      var currentLabel = nav.querySelector('.seg-current');
+      var links = [].slice.call(nav.querySelectorAll('.seg-list a'));
+      var targets = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+      var hero = document.getElementById('top');
+
+      function updateNav() {
+        nav.classList.toggle('solid', hero.getBoundingClientRect().bottom <= nav.getBoundingClientRect().bottom);
+        var line = window.innerHeight / 3, active = 0;
+        targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top <= line) active = i; });
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) active = targets.length - 1;
+        links.forEach(function (a, i) {
+          if (i === active) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+        });
+        currentLabel.textContent = links[active].textContent;
+      }
+      var queued = false;
+      window.addEventListener('scroll', function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () { queued = false; updateNav(); });
+      }, { passive: true });
+      window.addEventListener('resize', updateNav);
+      updateNav();
+
+      function setMenu(open) {
+        nav.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+      }
+      toggle.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
+      links.forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+      document.addEventListener('click', function (e) { if (!nav.contains(e.target)) setMenu(false); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); toggle.focus(); }
       });
 
       // Business inquiries (open a course, sponsor an event) go to the
