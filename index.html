@@ -274,19 +274,19 @@
     .course-card::before, .course-card::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
     /* The glare, at the pointer. */
     .course-card::after {
-      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.38), rgba(255,255,255,0) 55%);
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.22), rgba(255,255,255,0) 55%);
       opacity: 0; transition: opacity .3s ease;
     }
     /* The shine, one sweep per hover. */
     .course-card::before {
       z-index: 1;
-      background: linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.42) 48%, rgba(255,255,255,.12) 54%, rgba(255,255,255,0) 62%);
+      background: linear-gradient(115deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.26) 48%, rgba(255,255,255,.08) 54%, rgba(255,255,255,0) 60%);
       transform: translateX(-130%);
     }
     @media (hover: hover) and (pointer: fine) {
       .logos li:hover .course-card {
-        --lift: -8px; --near: 24px;
-        box-shadow: 0 34px 44px -26px rgba(6,49,44,.6);
+        --lift: -4px; --near: 12px;
+        box-shadow: 0 24px 36px -24px rgba(6,49,44,.55);
       }
       /* While the pointer moves, follow it closely; on the way out, ease back. */
       .logos li .course-card.tracking { transition: transform .12s linear, box-shadow .35s ease; }
@@ -749,10 +749,10 @@
         if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); toggle.focus(); }
       });
 
-      // Course cards: tilt toward the pointer, up to 9° at a corner, and put
+      // Course cards: tilt toward the pointer, up to 5° at a corner, and put
       // the glare under it. Measured off the card's untilted box (its <li>),
       // so the tilt itself doesn't move the target.
-      var MAX_TILT = 9;
+      var MAX_TILT = 5;
       var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
       [].forEach.call(document.querySelectorAll('.logos li'), function (li) {
         var card = li.querySelector('.course-card');
