@@ -169,12 +169,13 @@
 
     /* Frame 129 (2:690): an 800-wide column from y 144. */
     .hero-inner {
+      position: relative; z-index: 1;
       flex: 1 1 auto; min-height: 0;
       width: min(800px, calc(100% - 2 * var(--gutter))); margin: 0 auto;
       display: flex; flex-direction: column; align-items: center; text-align: center;
     }
     .hero h1 { font-size: clamp(40px, 9vw, 72px); line-height: 1.111; font-weight: 800; }
-    .hero .lede { margin-top: 24px; font-size: 20px; line-height: 25px; font-weight: 700; color: var(--ink); }
+    .hero .lede { max-width: 600px; margin-top: 24px; font-size: 20px; line-height: 25px; font-weight: 700; color: var(--ink); }
     @media (max-width: 560px) { .hero .lede { font-size: 17px; line-height: 23px; } }
 
     /* Buttons-Basic (2:1028): 64 tall, Header-03 type. Until the App Store
@@ -194,6 +195,11 @@
     /* The launch-updates sign-up: a small glass pill like the nav, so it sits
        in the header rather than shouting over it. */
     .signup { width: min(420px, 100%); }
+    .signup-title {
+      display: block; margin-bottom: 8px; padding-left: 22px; text-align: left;
+      font-weight: 600; font-size: 15px; line-height: 20px; color: rgba(6,49,44,.72);
+    }
+    .signup.done .signup-title { display: none; }
     .signup-row {
       display: flex; gap: 4px; height: 52px; padding: 5px; border-radius: 999px;
       background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.5);
@@ -220,10 +226,11 @@
       content: ''; flex: none; width: 22px; height: 22px; border-radius: 50%;
       background: var(--teal) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 12.5l4 4 8-9' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/14px no-repeat;
     }
+    /* Phones keep the one-line pill; only the thank-you, which wraps, rounds off less. */
     @media (max-width: 520px) {
-      .signup-row { flex-direction: column; height: auto; border-radius: 22px; padding: 6px; }
-      .signup input[type=email] { height: 42px; }
-      .signup .btn-hero { width: 100%; }
+      .signup input[type=email] { padding: 0 12px; }
+      .signup-title { padding-left: 18px; }
+      .signup .btn-hero { padding: 0 16px; }
       .signup.done .signup-status { border-radius: 18px; }
     }
 
@@ -241,6 +248,54 @@
     .phones .water-park-frame { left: -0.0000%; top: 9.6939%; width: 48.7778%; height: 90.3061%; }
     .phones .water-park-screen { left: 4.2364%; top: 9.5982%; width: 43.6704%; height: 88.8712%; }
 
+    /* The small logo, top left, fixed like the nav and level with it. */
+    .brand { position: fixed; z-index: 50; left: 40px; top: 34px; width: 64px; line-height: 0; }
+    .brand img { width: 100%; height: auto; }
+    .brand:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 8px; }
+    @media (max-width: 640px) { .brand { left: 16px; top: 14px; width: 46px; } }
+    @media (min-width: 641px) and (max-width: 880px) { .segments { width: calc(100% - 240px); } }
+
+    /* The floating pieces. Each is centred on its spot; .fl-move takes the
+       cursor drift and scroll lag from the script, .fl-in plays the entrance,
+       and the picture holds the piece's own tilt, blur and fade. The header
+       clips them. */
+    .fl {
+      --px: var(--x); --py: var(--y); --k: 1; --s: 1;
+      position: absolute; z-index: 0; pointer-events: none;
+      left: calc(50% + var(--px) * var(--k) * 1px); top: calc(var(--py) * 1px);
+      width: calc(var(--w) * var(--s) * 1px);
+      transform: translate(-50%, -50%);
+    }
+    .fl.front { z-index: 2; }
+    .fl-move { will-change: transform; }
+    .fl-in { opacity: 0; }
+    .fl.front .fl-in { filter: drop-shadow(0 12px 14px rgba(6,49,44,.16)); }
+    .fl-art {
+      display: block; width: 100%; height: auto;
+      opacity: var(--o, 1); filter: blur(var(--b, 0px));
+      transform: perspective(900px) rotateX(calc(var(--rx) * 1deg)) rotateY(calc(var(--ry) * 1deg)) rotate(calc(var(--rz) * 1deg));
+    }
+    /* In one after another, far ones first, once their pictures are ready. */
+    .hero.fl-go .fl-in { animation: fl-in .9s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i) * 55ms); }
+    @keyframes fl-in {
+      from { opacity: 0; transform: translate3d(0, 28px, 0) scale(.86) rotate(-6deg); }
+      to { opacity: 1; transform: none; }
+    }
+    @media (max-width: 1180px) { .fl { --k: .9; --s: .86; } }
+    @media (max-width: 900px) { .fl { --k: .9; --s: .7; } }
+    @media (max-width: 640px) {
+      .fl { --px: var(--xm); --py: var(--ym); --k: 1; --s: var(--sm); }
+      .fl.no-m { display: none; }
+      .fl.m-front { z-index: 2; }
+      .fl.m-front .fl-in { filter: drop-shadow(0 10px 12px rgba(6,49,44,.16)); }
+      .fl.m-back { z-index: 0; }
+      .fl.m-back .fl-in { filter: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fl-in { opacity: 1; }
+      .hero.fl-go .fl-in { animation: none; }
+    }
+
     /* ── How to play ──────────────────────────────────────────────────── */
     .how { background: var(--ink); color: #fff; }   /* brandDarkBlueGreen */
     .how .eyebrow { color: var(--mint); }
@@ -257,7 +312,7 @@
 
 
     /* ── Trophies ─────────────────────────────────────────────────────────
-       Straight after How to Play, on the same dark bluegreen: the pennant
+       After How to Play and the Pro Shop, on the same dark bluegreen: the pennant
        strip has that colour baked in (assets/site/trophies.jpg), so the two
        read as one band. The strip is two copies end to end, sliding left by
        one copy's width on a loop; it pauses under the pointer. */
@@ -269,20 +324,55 @@
       -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
       mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
     }
-    .marquee-track { display: flex; width: max-content; animation: pennants 60s linear infinite; }
-    .marquee-track img { height: clamp(120px, 12vw, 170px); width: auto; max-width: none; }
+    .marquee-track { display: flex; width: max-content; animation: pennants 67s linear infinite; }
+    .marquee-track img { height: clamp(100px, 10vw, 140px); width: auto; max-width: none; }
     .marquee:hover .marquee-track { animation-play-state: paused; }
     @keyframes pennants { to { transform: translateX(-50%); } }
     @media (prefers-reduced-motion: reduce) {
       .marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
       .marquee-track { animation: none; }
       .marquee-track img + img { display: none; }
+      .gear-track { animation: none; }
+      .gear-list[aria-hidden] { display: none; }
+    }
+
+    /* ── Gear ─────────────────────────────────────────────────────────────
+       Same dark band as the pennants. Cards like the Pro Shop's: the club on
+       a pale ground, then what it is and what it's good for. Each card keeps
+       its gap on its right so the two copies join with the same gap. */
+    .gear { background: var(--ink); color: #fff; padding-top: 0; }
+    .gear .eyebrow { color: var(--mint); }
+    .gear .section-head p { color: var(--on-dark-soft); }
+    .gear-marquee { padding: 4px 0 32px; }
+    .gear-track { display: flex; width: max-content; animation: gear-slide 70s linear infinite; }
+    .gear-marquee:hover .gear-track { animation-play-state: paused; }
+    @keyframes gear-slide { from { transform: translateX(-50%); } to { transform: none; } }
+    .gear-list { display: flex; margin: 0; padding: 0; list-style: none; }
+    .gear-card {
+      flex: none; width: 176px; margin-right: 28px; overflow: hidden;
+      background: var(--bluegreen-0); border-radius: 22px; box-shadow: 0 24px 48px -28px rgba(0,0,0,.55);
+    }
+    .gear-art {
+      height: 118px; padding: 16px 18px; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(120% 95% at 50% 35%, #fff 0%, #ecfdfa 55%, #c9f2ec 100%);
+    }
+    .gear-art img { width: auto; height: auto; max-width: 100%; max-height: 100%; }
+    .gear-art img.ball { max-height: 74px; }
+    .gear-body { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px 16px; }
+    .gear-kind { font: 600 11px/16px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--teal); }
+    .gear-name { font-size: 16px; line-height: 21px; font-weight: 800; color: var(--ink); }
+    .gear-perk { font-size: 13px; line-height: 18px; color: var(--text-soft); }
+    @media (max-width: 640px) {
+      .gear-card { width: 156px; margin-right: 22px; }
+      .gear-art { height: 106px; }
     }
 
     /* ── Courses ──────────────────────────────────────────────────────── */
     .courses { background: #fff; }
     .courses .eyebrow { color: var(--teal); }
-    .courses .section-head p { color: var(--text-soft); }
+    /* Wide enough for "2 Courses to Play Anywhere" on one line; the text under it keeps the usual measure. */
+    .courses .section-head { max-width: 760px; }
+    .courses .section-head p { max-width: 640px; color: var(--text-soft); }
     .logos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
     .logos li { perspective: 900px; }
     /* A course card: on hover it lifts, a shine sweeps across once, a glare
@@ -324,8 +414,9 @@
       .logos li:hover .course-card { --near: 0px; --rx: 0deg !important; --ry: 0deg !important; }
       .logos li:hover .course-card::before { animation: none; }
     }
-    .logos .name { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 10px; font-weight: 800; font-size: 15px; line-height: 1.3; }
-    .logos .where { flex: none; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--teal); }
+    /* The place sits right after the name, and stays on its last line when a long name wraps. */
+    .logos .name { margin-top: 10px; font-weight: 800; font-size: 15px; line-height: 1.3; }
+    .logos .where { margin-left: 8px; white-space: nowrap; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--teal); }
     .courses h2 span { display: block; }
     .courses h2 .more { color: var(--teal); }
     .courses .section-head a { color: var(--teal); font-weight: 700; }
@@ -401,6 +492,11 @@
 </head>
 <body>
 
+  <!-- Logo_BGA-Full (12:18732), 64 wide, 40 in and 34 down; it stays put
+       like the nav. Outside the header, which is its own layer, so the
+       sections below can't cover it. -->
+  <a class="brand" href="#top" aria-label="Bev Golf Association"><img src="/assets/site/hero/logo-small.svg" alt="" width="64" height="51" /></a>
+
   <nav class="segments" aria-label="Sections">
     <button class="seg-toggle" type="button" aria-expanded="false" aria-controls="seg-list">
       <span class="sr-only">Section: </span><span class="seg-current">BGA</span>
@@ -436,17 +532,31 @@
       </g>
     </svg>
 
+    <!-- Floating pieces from the app, placed as in Figma Desktop - 3 (2:650),
+         with the -1 sticker laid over it on the canvas.
+         Each carries its spot at 1440 (--x from the centre, --y from the top),
+         its width, its tilt, its blur and fade, and a depth (--d, 0 far to 1
+         near) that sets how far it drifts toward the cursor and how much it
+         lags the scroll. These sit behind the words and phones; .front ones,
+         after the column, sit over them. --xm/--ym/--sm place it on phones,
+         where .m-front brings it forward and .no-m ones sit out. -->
+    <div class="fl" aria-hidden="true" style="--x:-561;--y:837;--w:415;--rz:-9;--rx:9;--ry:-14;--b:6px;--o:0.2;--d:0.05;--i:0;--xm:-150;--ym:790;--sm:0.6"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/coin.webp" alt="" width="390" height="461" decoding="async" fetchpriority="low" /></div></div></div>
+    <div class="fl" aria-hidden="true" style="--x:-340;--y:777;--w:112;--rz:-15;--rx:12;--ry:14;--b:2px;--o:0.5;--d:0.3;--i:2;--xm:-168;--ym:640;--sm:0.45"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/sticker-even.webp" alt="" width="336" height="336" decoding="async" fetchpriority="low" /></div></div></div>
+    <div class="fl m-front" aria-hidden="true" style="--x:443;--y:659;--w:307;--rz:13.6;--rx:6;--ry:-13;--d:0.55;--i:3;--xm:118;--ym:670;--sm:0.48"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/scorepost.webp" alt="" width="921" height="932" decoding="async" fetchpriority="low" /></div></div></div>
+    <div class="fl m-front" aria-hidden="true" style="--x:-523;--y:353;--w:147;--rz:15;--rx:10;--ry:-18;--d:0.6;--i:4;--xm:-166;--ym:560;--sm:0.45"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/pennant-double-bogey-disco.webp" alt="" width="450" height="510" decoding="async" fetchpriority="low" /></div></div></div>
+    <div class="fl" aria-hidden="true" style="--x:597;--y:342;--w:149.5;--rz:8;--rx:-6;--ry:-16;--d:0.7;--i:5;--xm:150;--ym:66;--sm:0.42"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/coin.webp" alt="" width="390" height="461" decoding="async" fetchpriority="low" /></div></div></div>
+
     <div class="hero-inner">
       <h1>Pour. Par. Repeat.</h1>
       <p class="lede">Bev Golf is a golf game you play with your glass. Line up the shot on your phone, then drink down to the target line. The closer you land, the better you hit it.</p>
 
       <div class="hero-cta" id="signup">
         <form class="signup" data-source="hero" novalidate>
+          <label class="signup-title" for="email">Get notified when Bev Golf goes live</label>
           <div class="signup-row">
-            <label class="sr-only" for="email">Email address</label>
             <input id="email" type="email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required maxlength="254" />
             <label class="hp" aria-hidden="true">Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
-            <button class="btn-hero" type="submit">Get launch updates</button>
+            <button class="btn-hero" type="submit">Submit</button>
           </div>
           <p class="signup-status" role="status" aria-live="polite"></p>
         </form>
@@ -461,6 +571,10 @@
         </div>
       </div>
     </div>
+
+    <div class="fl front" aria-hidden="true" style="--x:443;--y:94;--w:56;--rz:15;--rx:-8;--ry:-12;--b:1.5px;--d:0.2;--i:1;--xm:168;--ym:405;--sm:0.8"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/sticker-minus3.webp" alt="" width="336" height="336" decoding="async" fetchpriority="low" /></div></div></div>
+    <div class="fl front" aria-hidden="true" style="--x:-330;--y:503;--w:82;--rz:-15;--rx:-8;--ry:17;--d:0.75;--i:6;--xm:-170;--ym:420;--sm:0.5"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/sticker-minus1.webp" alt="" width="336" height="336" decoding="async" fetchpriority="low" /></div></div></div>
+    <div class="fl front no-m" aria-hidden="true" style="--x:300;--y:430;--w:112;--rz:15;--rx:9;--ry:-14;--d:0.8;--i:7"><div class="fl-move"><div class="fl-in"><img class="fl-art" src="/assets/site/hero/floaters/sticker-minus2.webp" alt="" width="336" height="333" decoding="async" fetchpriority="low" /></div></div></div>
   </header>
 
   <main>
@@ -511,6 +625,53 @@
       </div>
     </section>
 
+    <!-- ── Gear ───────────────────────────────────────────────────── -->
+    <!-- The app's Pro Shop: names and what each is good for come from
+         bga-app src/data/gear.ts, pictures from its assets/Gear. Two copies of
+         the list slide right on a loop (the second is hidden from screen
+         readers); the pennants below slide left. -->
+    <section class="gear section" aria-labelledby="gear-title">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">The Pro Shop</span>
+          <h2 id="gear-title">Upgrade your gear.</h2>
+          <p>Every hole you play earns Tabs. Spend them in the Pro Shop on clubs that fit your game: a driver that goes long, irons that forgive a miss, a putter that holes the short ones.</p>
+        </div>
+      </div>
+      <div class="marquee gear-marquee">
+        <div class="gear-track">
+          <ul class="gear-list">
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/modern-ls.webp" alt="" width="400" height="217" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Driver</span><span class="gear-name">Modern LS</span><span class="gear-perk">Longest, wildest</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/cavity-back.webp" alt="" width="400" height="242" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Irons</span><span class="gear-name">Cavity Back</span><span class="gear-perk">Most forgiving</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/mallet.webp" alt="" width="400" height="206" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Putter</span><span class="gear-name">Mallet</span><span class="gear-perk">Steady short putts</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/full-face.webp" alt="" width="400" height="244" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Wedges</span><span class="gear-name">Modern Full Face</span><span class="gear-perk">Most spin</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/persimmon.webp" alt="" width="400" height="295" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Driver</span><span class="gear-name">Persimmon</span><span class="gear-perk">Balanced</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/blades-gold.webp" alt="" width="400" height="242" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Irons</span><span class="gear-name">Blades</span><span class="gear-perk">Maximum control</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img class="ball" src="/assets/site/gear/distance-ball.webp" alt="" width="240" height="240" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Ball</span><span class="gear-name">Distance+</span><span class="gear-perk">More distance</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/modern-x-wood.webp" alt="" width="400" height="218" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Woods</span><span class="gear-name">Modern X</span><span class="gear-perk">Tightest dispersion</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/blade-putter.webp" alt="" width="400" height="237" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Putter</span><span class="gear-name">Blade</span><span class="gear-perk">Best lag putting</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/modern-max.webp" alt="" width="400" height="217" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Driver</span><span class="gear-name">Modern Max</span><span class="gear-perk">Best from trouble</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/muscle-back.webp" alt="" width="400" height="242" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Irons</span><span class="gear-name">Muscle Back</span><span class="gear-perk">Workable control</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img class="ball" src="/assets/site/gear/spin-ball.webp" alt="" width="240" height="240" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Ball</span><span class="gear-name">Spin+</span><span class="gear-perk">More spin</span></div></li>
+          </ul>
+          <ul class="gear-list" aria-hidden="true">
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/modern-ls.webp" alt="" width="400" height="217" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Driver</span><span class="gear-name">Modern LS</span><span class="gear-perk">Longest, wildest</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/cavity-back.webp" alt="" width="400" height="242" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Irons</span><span class="gear-name">Cavity Back</span><span class="gear-perk">Most forgiving</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/mallet.webp" alt="" width="400" height="206" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Putter</span><span class="gear-name">Mallet</span><span class="gear-perk">Steady short putts</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/full-face.webp" alt="" width="400" height="244" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Wedges</span><span class="gear-name">Modern Full Face</span><span class="gear-perk">Most spin</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/persimmon.webp" alt="" width="400" height="295" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Driver</span><span class="gear-name">Persimmon</span><span class="gear-perk">Balanced</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/blades-gold.webp" alt="" width="400" height="242" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Irons</span><span class="gear-name">Blades</span><span class="gear-perk">Maximum control</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img class="ball" src="/assets/site/gear/distance-ball.webp" alt="" width="240" height="240" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Ball</span><span class="gear-name">Distance+</span><span class="gear-perk">More distance</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/modern-x-wood.webp" alt="" width="400" height="218" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Woods</span><span class="gear-name">Modern X</span><span class="gear-perk">Tightest dispersion</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/blade-putter.webp" alt="" width="400" height="237" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Putter</span><span class="gear-name">Blade</span><span class="gear-perk">Best lag putting</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/modern-max.webp" alt="" width="400" height="217" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Driver</span><span class="gear-name">Modern Max</span><span class="gear-perk">Best from trouble</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img src="/assets/site/gear/muscle-back.webp" alt="" width="400" height="242" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Irons</span><span class="gear-name">Muscle Back</span><span class="gear-perk">Workable control</span></div></li>
+            <li class="gear-card"><div class="gear-art"><img class="ball" src="/assets/site/gear/spin-ball.webp" alt="" width="240" height="240" decoding="async" fetchpriority="low" /></div><div class="gear-body"><span class="gear-kind">Ball</span><span class="gear-name">Spin+</span><span class="gear-perk">More spin</span></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <!-- ── Trophies ───────────────────────────────────────────────── -->
     <section class="trophies section" aria-labelledby="trophies-title">
       <div class="wrap">
@@ -522,8 +683,8 @@
       </div>
       <div class="marquee" role="img" aria-label="Trophy pennants: Ace Club, Birdie Gang, The Bogey Bar, Eagle's Nest, Beach Club, Double Bogey Disco, Albatross Association, The Streaker, Road Tripper, Oof Society, Bombs Away, The Player's Champ, Sea Dweller and Verified Scorer">
         <div class="marquee-track">
-          <img src="/assets/site/trophies.jpg" alt="" width="2114" height="170" loading="lazy" />
-          <img src="/assets/site/trophies.jpg" alt="" width="2114" height="170" loading="lazy" />
+          <img src="/assets/site/trophies.jpg" alt="" width="2366" height="140" loading="lazy" />
+          <img src="/assets/site/trophies.jpg" alt="" width="2366" height="140" loading="lazy" />
         </div>
       </div>
     </section>
@@ -533,7 +694,7 @@
       <div class="wrap">
         <div class="section-head">
           <span class="eyebrow">Courses</span>
-          <h2><span>2 to play anywhere.</span> <span>6 worth the drive.</span> <span class="more">More on the way.</span></h2>
+          <h2><span>2 Courses to Play Anywhere</span> <span>6 worth the drive.</span> <span class="more">More on the way.</span></h2>
           <p>Location-based courses can only be played when you're there. Want to open a course at your place of business, or sponsor an event? <a href="#inquire">Inquire below.</a></p>
         </div>
 
@@ -658,7 +819,7 @@
 
         button.disabled = true;
         var label = button.textContent;
-        button.textContent = 'Signing you up…';
+        button.textContent = 'Sending…';
 
         fetch(ENDPOINT, {
           method: 'POST',
@@ -895,6 +1056,66 @@
         });
       });
 
+    })();
+  </script>
+  <script>
+    // The header's floating pieces: in one after another once their pictures
+    // are ready, then each drifts and tilts a little toward the cursor and
+    // lags the scroll, by its depth (--d): near ones reach further and lag
+    // less than the phones, far ones barely move and lag more.
+    (function () {
+      var hero = document.getElementById('top');
+      var items = [].slice.call(document.querySelectorAll('.fl')).map(function (el) {
+        var d = parseFloat(el.style.getPropertyValue('--d')) || 0;
+        return { el: el.firstElementChild, reach: 6 + 26 * d, tilt: 2 + 7 * d, lag: 0.36 - 0.42 * d };
+      });
+      var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+      var started = false;
+      function go() {
+        if (started) return;
+        started = true;
+        hero.classList.add('fl-go');
+      }
+      var pics = [].slice.call(document.querySelectorAll('.fl img'));
+      Promise.all(pics.map(function (img) { return img.decode ? img.decode().catch(function () {}) : null; }))
+        .then(function () { setTimeout(go, 200); });
+      setTimeout(go, 2500);   // never wait on a slow picture for long
+
+      // Where the cursor is (-1 to 1 across the window) and where the pieces
+      // have got to; each frame closes a share of the gap, so they trail it.
+      var tx = 0, ty = 0, cx = 0, cy = 0, frame = 0;
+      function render() {
+        frame = 0;
+        cx += (tx - cx) * 0.035;
+        cy += (ty - cy) * 0.035;
+        var settled = Math.abs(tx - cx) < 0.002 && Math.abs(ty - cy) < 0.002;
+        if (settled) { cx = tx; cy = ty; }
+        var moving = !still.matches;
+        var y = moving ? Math.max(0, Math.min(window.scrollY, hero.offsetHeight)) : 0;
+        items.forEach(function (it) {
+          it.el.style.transform = moving
+            ? 'perspective(700px) translate3d(' + (cx * it.reach).toFixed(2) + 'px,' + (cy * it.reach + y * it.lag).toFixed(2) + 'px,0)' +
+              ' rotateX(' + (-cy * it.tilt).toFixed(2) + 'deg) rotateY(' + (cx * it.tilt).toFixed(2) + 'deg)'
+            : '';
+        });
+        if (!settled) frame = requestAnimationFrame(render);
+      }
+      function kick() { if (!frame) frame = requestAnimationFrame(render); }
+
+      window.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse' || !mouse.matches || still.matches) return;
+        if (window.scrollY > hero.offsetHeight) return;
+        tx = e.clientX / window.innerWidth * 2 - 1;
+        ty = e.clientY / window.innerHeight * 2 - 1;
+        kick();
+      }, { passive: true });
+      // Leaving the window lets them float back home.
+      document.addEventListener('mouseout', function (e) { if (!e.relatedTarget) { tx = 0; ty = 0; kick(); } });
+      window.addEventListener('scroll', kick, { passive: true });
+      window.addEventListener('resize', kick);
+      kick();
     })();
   </script>
 </body>

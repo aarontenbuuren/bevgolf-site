@@ -37,6 +37,15 @@ when a course is added.
   rebuilds it with an SVG filter (`#logo-texture`). The phones are each a
   device frame plus an app screenshot from the same frame, at twice their
   on-screen size as WebP.
+- `hero/logo-small.svg`: the frame's small Logo_BGA-Full (12:18732), its two
+  layers put together in one file.
+- `hero/floaters/`: the pieces floating round the header. The coins, score
+  stickers and score post (12:18777) are in that Desktop - 3 frame; the -1
+  sticker (12:1267) sits on the canvas over it. Each was rendered from Figma's
+  code at 3x on a clear background, flat (no tilt, blur or fade: the page adds
+  those), and cropped to its pixels. The pennant is the app's
+  `assets/trophy_double_bogey_disco.png`. Their spots, tilts and depths are on
+  each `.fl` in `index.html`.
 - `play/`: the app's How to Play art (`assets/Images/LearnToPlay`), each at
   10:7 so the three cards line up. `prep.jpg` has its own background mirrored
   above and below (the bottles sit at its edges, so it can't be cropped);
@@ -44,9 +53,15 @@ when a course is added.
   (8.8 MB) as an animated WebP: rows 230-1650 kept, the left edge mirrored to
   widen it, every second frame with their times added together, 700x490.
   `play-shot.jpg` is one frame of it, shown instead under Reduce Motion.
+- `gear/`: the Pro Shop strip, the app's own art from `assets/Gear` (the
+  `-static` frames), cropped to the club and at most 400 wide as WebP. The
+  names and what each is good for come from the app's `src/data/gear.ts`; if
+  the shop changes, update the cards in `index.html` to match.
 - `trophies.jpg`: a strip of 14 of the app's trophy pennants
   (`assets/trophy_*.png`), drawn on the section's background colour
-  (`#06312c`) so it carries no transparency. The page slides two copies of it.
+  (`#06312c`) so it carries no transparency. Each pennant is 120 tall with
+  64 between them (drawn at 2x), and half a gap at each end so the seam between
+  the two copies the page slides matches.
 - `og.jpg`: the 1200×630 link preview for the home page, drawn from the
   header (`_og` isn't kept; rebuild it from the header if that changes).
 
