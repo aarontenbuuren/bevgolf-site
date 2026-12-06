@@ -259,7 +259,46 @@
     .courses .eyebrow { color: var(--teal); }
     .courses .section-head p { color: var(--text-soft); }
     .logos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
-    .logos img { aspect-ratio: 12 / 7; width: 100%; object-fit: cover; border-radius: 14px; box-shadow: 0 14px 28px -22px rgba(6,49,44,.6); }
+    .logos li { perspective: 900px; }
+    /* A course card: on hover it lifts, a shine sweeps across once, a glare
+       follows the pointer, and it tilts so the corner you're nearest comes
+       toward you (the script sets --rx/--ry and --mx/--my). Mouse and
+       trackpad only; under Reduce Motion it only lifts. */
+    .course-card {
+      position: relative; overflow: hidden; isolation: isolate; border-radius: 14px;
+      box-shadow: 0 14px 28px -22px rgba(6,49,44,.6);
+      transform: translateY(var(--lift, 0px)) translateZ(var(--near, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform .55s cubic-bezier(.2, .8, .2, 1), box-shadow .55s cubic-bezier(.2, .8, .2, 1);
+    }
+    .course-card img { aspect-ratio: 12 / 7; width: 100%; object-fit: cover; }
+    .course-card::before, .course-card::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+    /* The glare, at the pointer. */
+    .course-card::after {
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.38), rgba(255,255,255,0) 55%);
+      opacity: 0; transition: opacity .3s ease;
+    }
+    /* The shine, one sweep per hover. */
+    .course-card::before {
+      z-index: 1;
+      background: linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.42) 48%, rgba(255,255,255,.12) 54%, rgba(255,255,255,0) 62%);
+      transform: translateX(-130%);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .logos li:hover .course-card {
+        --lift: -8px; --near: 24px;
+        box-shadow: 0 34px 44px -26px rgba(6,49,44,.6);
+      }
+      /* While the pointer moves, follow it closely; on the way out, ease back. */
+      .logos li .course-card.tracking { transition: transform .12s linear, box-shadow .35s ease; }
+      .logos li:hover .course-card::after { opacity: 1; }
+      .logos li:hover .course-card::before { animation: course-shine .9s cubic-bezier(.3, .6, .3, 1) both; }
+    }
+    @keyframes course-shine { from { transform: translateX(-130%); } to { transform: translateX(130%); } }
+    @media (prefers-reduced-motion: reduce) {
+      .course-card, .logos li .course-card.tracking { transition: none; }
+      .logos li:hover .course-card { --near: 0px; --rx: 0deg !important; --ry: 0deg !important; }
+      .logos li:hover .course-card::before { animation: none; }
+    }
     .logos .name { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 10px; font-weight: 800; font-size: 15px; line-height: 1.3; }
     .logos .where { flex: none; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--teal); }
     .courses h2 span { display: block; }
@@ -459,14 +498,14 @@
         </div>
 
         <ul class="logos">
-          <li><img src="/assets/courses/bga-links.jpg" alt="BGA Links logo" width="1200" height="700" loading="lazy" /><div class="name">BGA Links<span class="where">Anywhere</span></div></li>
-          <li><img src="/assets/courses/water-park-par-3-course.jpg" alt="Water Park Par 3 Course logo, a schooner" width="1200" height="700" loading="lazy" /><div class="name">Water Park<span class="where">Anywhere</span></div></li>
-          <li><img src="/assets/courses/maple-country-club.jpg" alt="Maple Country Club logo, a maple leaf" width="1200" height="700" loading="lazy" /><div class="name">Maple Country Club<span class="where">VT</span></div></li>
-          <li><img src="/assets/courses/northern-links.jpg" alt="Northern Links logo, a pine tree and a star" width="1200" height="700" loading="lazy" /><div class="name">Northern Links<span class="where">ME</span></div></li>
-          <li><img src="/assets/courses/ocean-state-country-club.jpg" alt="Ocean State Country Club monogram" width="1200" height="700" loading="lazy" /><div class="name">Ocean State Country Club<span class="where">RI</span></div></li>
-          <li><img src="/assets/courses/old-colony.jpg" alt="Old Colony logo, a tricorn hat" width="1200" height="700" loading="lazy" /><div class="name">Old Colony<span class="where">MA</span></div></li>
-          <li><img src="/assets/courses/purple-finch-country-club.jpg" alt="Purple Finch Country Club logo, a finch on a golf club" width="1200" height="700" loading="lazy" /><div class="name">Purple Finch Country Club<span class="where">NH</span></div></li>
-          <li><img src="/assets/courses/the-orchard.jpg" alt="The Orchard logo, an apple tree" width="1200" height="700" loading="lazy" /><div class="name">The Orchard<span class="where">NY</span></div></li>
+          <li><div class="course-card"><img src="/assets/courses/bga-links.jpg" alt="BGA Links logo" width="1200" height="700" loading="lazy" /></div><div class="name">BGA Links<span class="where">Anywhere</span></div></li>
+          <li><div class="course-card"><img src="/assets/courses/water-park-par-3-course.jpg" alt="Water Park Par 3 Course logo, a schooner" width="1200" height="700" loading="lazy" /></div><div class="name">Water Park<span class="where">Anywhere</span></div></li>
+          <li><div class="course-card"><img src="/assets/courses/maple-country-club.jpg" alt="Maple Country Club logo, a maple leaf" width="1200" height="700" loading="lazy" /></div><div class="name">Maple Country Club<span class="where">VT</span></div></li>
+          <li><div class="course-card"><img src="/assets/courses/northern-links.jpg" alt="Northern Links logo, a pine tree and a star" width="1200" height="700" loading="lazy" /></div><div class="name">Northern Links<span class="where">ME</span></div></li>
+          <li><div class="course-card"><img src="/assets/courses/ocean-state-country-club.jpg" alt="Ocean State Country Club monogram" width="1200" height="700" loading="lazy" /></div><div class="name">Ocean State Country Club<span class="where">RI</span></div></li>
+          <li><div class="course-card"><img src="/assets/courses/old-colony.jpg" alt="Old Colony logo, a tricorn hat" width="1200" height="700" loading="lazy" /></div><div class="name">Old Colony<span class="where">MA</span></div></li>
+          <li><div class="course-card"><img src="/assets/courses/purple-finch-country-club.jpg" alt="Purple Finch Country Club logo, a finch on a golf club" width="1200" height="700" loading="lazy" /></div><div class="name">Purple Finch Country Club<span class="where">NH</span></div></li>
+          <li><div class="course-card"><img src="/assets/courses/the-orchard.jpg" alt="The Orchard logo, an apple tree" width="1200" height="700" loading="lazy" /></div><div class="name">The Orchard<span class="where">NY</span></div></li>
         </ul>
 
         <div class="inquire" id="inquire">
@@ -708,6 +747,41 @@
       document.addEventListener('click', function (e) { if (!nav.contains(e.target)) setMenu(false); });
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); toggle.focus(); }
+      });
+
+      // Course cards: tilt toward the pointer, up to 9° at a corner, and put
+      // the glare under it. Measured off the card's untilted box (its <li>),
+      // so the tilt itself doesn't move the target.
+      var MAX_TILT = 9;
+      var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+      [].forEach.call(document.querySelectorAll('.logos li'), function (li) {
+        var card = li.querySelector('.course-card');
+        var frame = 0, x = 0, y = 0;
+        function apply() {
+          frame = 0;
+          var r = li.getBoundingClientRect();
+          var px = Math.min(1, Math.max(0, (x - r.left) / r.width));
+          var py = Math.min(1, Math.max(0, (y - r.top) / card.offsetHeight));
+          card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+          card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+          if (stillMotion.matches) return;
+          // Top half tips the top edge toward you (negative rotateX); the
+          // right half does the same for the right edge (negative rotateY).
+          card.style.setProperty('--rx', ((py - .5) * 2 * MAX_TILT).toFixed(2) + 'deg');
+          card.style.setProperty('--ry', (-(px - .5) * 2 * MAX_TILT).toFixed(2) + 'deg');
+        }
+        li.addEventListener('pointerenter', function () { if (finePointer.matches) card.classList.add('tracking'); });
+        li.addEventListener('pointermove', function (e) {
+          if (!finePointer.matches || e.pointerType === 'touch') return;
+          x = e.clientX; y = e.clientY;
+          if (!frame) frame = requestAnimationFrame(apply);
+        });
+        li.addEventListener('pointerleave', function () {
+          if (frame) { cancelAnimationFrame(frame); frame = 0; }
+          card.classList.remove('tracking');
+          card.style.setProperty('--rx', '0deg');
+          card.style.setProperty('--ry', '0deg');
+        });
       });
 
       // Business inquiries (open a course, sponsor an event) go to the
