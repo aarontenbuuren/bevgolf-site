@@ -127,15 +127,26 @@
       background: rgba(6,49,44,.82); border-color: rgba(134,219,209,.45); box-shadow: 0 16px 32px rgba(0,0,0,.1);
       -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
     }
-    .seg-list { display: flex; }
+    .seg-list { display: flex; position: relative; }
     .seg-list a {
+      position: relative; z-index: 1;
       flex: 1 0 0; min-width: 0; height: 32px; display: flex; align-items: center; justify-content: center; padding: 8px;
       border-radius: 999px; color: #fff; text-decoration: none;
       font-size: 12px; font-weight: 700; line-height: 15px; white-space: nowrap;
-      transition: background-color .15s ease;
+      transition: color .25s ease, background-color .15s ease;
     }
     .seg-list a:hover { background: rgba(255,255,255,.12); }
-    .seg-list a[aria-current] { background: #fff; color: #000; box-shadow: 0 4px 4px rgba(0,0,0,.05); }
+    .seg-list a[aria-current] { color: #000; }
+    .seg-list a[aria-current]:hover { background: transparent; }
+    /* The white selection slides from item to item (the script sizes and
+       places it). Plain ease-out: no overshoot or wind-up. */
+    .seg-thumb {
+      position: absolute; z-index: 0; top: 0; left: 0; width: 0; height: 32px; pointer-events: none;
+      border-radius: 999px; background: #fff; box-shadow: 0 4px 4px rgba(0,0,0,.05);
+      transition: transform .38s cubic-bezier(.25, .8, .25, 1), width .38s cubic-bezier(.25, .8, .25, 1);
+    }
+    .seg-thumb.instant { transition: none; }
+    @media (prefers-reduced-motion: reduce) { .seg-thumb, .seg-list a { transition: none; } }
     .seg-toggle { display: none; }
     @media (max-width: 640px) {
       .segments { top: 16px; width: auto; }
@@ -153,6 +164,8 @@
       }
       .segments.open .seg-list { display: flex; }
       .seg-list a { flex: none; height: 44px; font-size: 15px; }
+      .seg-list a[aria-current] { background: #fff; box-shadow: 0 4px 4px rgba(0,0,0,.05); }
+      .seg-thumb { display: none; }
     }
 
     /* Frame 129 (2:690): an 800-wide column from y 144. */
@@ -216,7 +229,11 @@
        They fill the rest of the window and are cut where it ends. */
     .phones-window { flex: 1 1 0; min-height: 160px; margin-top: 24px; width: min(600px, 100%); overflow: hidden; }
     .phones { position: relative; width: 100%; aspect-ratio: 600 / 744.9696044921875; }
-    .phones img { position: absolute; max-width: none; }
+    .phones img { position: absolute; max-width: none; will-change: transform; }
+    /* Parallax: as the header scrolls away each phone lags the page by its own
+       share of the scroll, so they drift apart a touch in depth. */
+    .phones .water-park-frame, .phones .water-park-screen { transform: translate3d(0, var(--lag-water-park, 0px), 0); }
+    .phones .maple-frame, .phones .maple-screen { transform: translate3d(0, var(--lag-maple, 0px), 0); }
     .phones .maple-frame { left: 51.4202%; top: 0.0957%; width: 48.5798%; height: 89.7321%; }
     .phones .maple-screen { left: 52.3308%; top: -0.0000%; width: 43.4724%; height: 88.2972%; }
     .phones .water-park-frame { left: -0.0000%; top: 9.6939%; width: 48.7778%; height: 90.3061%; }
@@ -593,40 +610,101 @@
 
       // The nav. It marks the section you're in (the last one whose top has
       // passed a third of the way down the window, or the last one at the
-      // very bottom), turns dark once the header has gone under it, and on
-      // phones opens and closes its menu.
+      // very bottom), slides its white selection there, turns dark once the
+      // header has gone under it, and on phones opens and closes its menu.
       var nav = document.querySelector('.segments');
       var toggle = nav.querySelector('.seg-toggle');
+      var list = nav.querySelector('.seg-list');
       var currentLabel = nav.querySelector('.seg-current');
-      var links = [].slice.call(nav.querySelectorAll('.seg-list a'));
+      var links = [].slice.call(list.querySelectorAll('a'));
       var targets = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
       var hero = document.getElementById('top');
+      var phones = document.querySelector('.phones');
+      var stillMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-      function updateNav() {
-        nav.classList.toggle('solid', hero.getBoundingClientRect().bottom <= nav.getBoundingClientRect().bottom);
-        var line = window.innerHeight / 3, active = 0;
-        targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top <= line) active = i; });
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) active = targets.length - 1;
-        links.forEach(function (a, i) {
-          if (i === active) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
-        });
-        currentLabel.textContent = links[active].textContent;
+      var thumb = document.createElement('span');
+      thumb.className = 'seg-thumb';
+      thumb.setAttribute('aria-hidden', 'true');
+      list.prepend(thumb);
+
+      var active = -1;
+      // A tapped item wins until the scroll it started has finished, so the
+      // selection goes straight there instead of stepping through each section
+      // on the way.
+      var lockedTo = -1, unlockTimer = 0;
+
+      function placeThumb(instant) {
+        var link = links[active];
+        if (!link || !link.offsetWidth) return;   // hidden (the phone menu is closed)
+        if (instant) thumb.classList.add('instant');
+        thumb.style.width = link.offsetWidth + 'px';
+        thumb.style.transform = 'translateX(' + link.offsetLeft + 'px)';
+        if (instant) { void thumb.offsetWidth; thumb.classList.remove('instant'); }
       }
+
+      function setActive(i, instant) {
+        if (i === active && !instant) return;
+        var first = active < 0;
+        active = i;
+        links.forEach(function (a, j) {
+          if (j === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+        });
+        currentLabel.textContent = links[i].textContent;
+        placeThumb(instant || first);
+      }
+
+      function sectionInView() {
+        var line = window.innerHeight / 3, found = 0;
+        targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top <= line) found = i; });
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) found = targets.length - 1;
+        return found;
+      }
+
+      function update() {
+        nav.classList.toggle('solid', hero.getBoundingClientRect().bottom <= nav.getBoundingClientRect().bottom);
+        setActive(lockedTo >= 0 ? lockedTo : sectionInView());
+
+        // Parallax, only while the header is on screen.
+        if (stillMotion.matches) {
+          phones.style.removeProperty('--lag-water-park');
+          phones.style.removeProperty('--lag-maple');
+        } else {
+          var y = Math.max(0, Math.min(window.scrollY, hero.offsetHeight));
+          phones.style.setProperty('--lag-water-park', (y * 0.16).toFixed(1) + 'px');
+          phones.style.setProperty('--lag-maple', (y * 0.08).toFixed(1) + 'px');
+        }
+      }
+
+      function unlockSoon() {
+        clearTimeout(unlockTimer);
+        unlockTimer = setTimeout(function () { lockedTo = -1; update(); }, 180);
+      }
+
       var queued = false;
       window.addEventListener('scroll', function () {
+        if (lockedTo >= 0) unlockSoon();
         if (queued) return;
         queued = true;
-        requestAnimationFrame(function () { queued = false; updateNav(); });
+        requestAnimationFrame(function () { queued = false; update(); });
       }, { passive: true });
-      window.addEventListener('resize', updateNav);
-      updateNav();
+      window.addEventListener('resize', function () { update(); placeThumb(true); });
+      // Mulish changes the items' widths once it loads; put the selection back.
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeThumb(true); });
+      update();
 
       function setMenu(open) {
         nav.classList.toggle('open', open);
         toggle.setAttribute('aria-expanded', String(open));
       }
       toggle.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
-      links.forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+      links.forEach(function (a, i) {
+        a.addEventListener('click', function () {
+          setMenu(false);
+          lockedTo = i;
+          setActive(i);
+          unlockSoon();
+        });
+      });
       document.addEventListener('click', function (e) { if (!nav.contains(e.target)) setMenu(false); });
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); toggle.focus(); }
