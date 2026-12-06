@@ -217,7 +217,7 @@
     .courses .section-head a { color: var(--teal); font-weight: 700; }
     @media (max-width: 860px) { .logos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
 
-    /* Course inquiry */
+    /* Business inquiry: open a course, or sponsor an event */
     .inquire {
       display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: clamp(24px, 4vw, 56px);
       margin-top: clamp(40px, 5vw, 64px); padding: clamp(24px, 4vw, 44px);
@@ -240,6 +240,20 @@
     .field input::placeholder, .field textarea::placeholder { color: #8a9c98; }
     .field input:focus, .field textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(37,117,108,.18); }
     .field input[aria-invalid=true] { border-color: #c2412d; }
+    .interest { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .interest legend { padding: 0; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+    .choices label { position: relative; cursor: pointer; }
+    .choices input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .choices span {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px;
+      border: 1px solid rgba(6,49,44,.2); background: var(--paper); font-weight: 700; font-size: 15px;
+      transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .choices label:hover span { border-color: var(--teal); }
+    .choices input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--on-dark); }
+    .choices input:focus-visible + span { outline: 3px solid var(--teal); outline-offset: 2px; }
+    .interest[aria-invalid=true] .choices span { border-color: #c2412d; }
     .inquiry .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
     .btn-ink { background: var(--ink); color: var(--on-dark); }
@@ -403,7 +417,7 @@
         <div class="section-head">
           <span class="eyebrow">Courses</span>
           <h2><span>2 to play anywhere.</span> <span>6 worth the drive.</span> <span class="more">More on the way.</span></h2>
-          <p>Location-based courses can only be played when you're there. Want to open a course at your place of business? <a href="#inquire">Inquire below.</a></p>
+          <p>Location-based courses can only be played when you're there. Want to open a course at your place of business, or sponsor an event? <a href="#inquire">Inquire below.</a></p>
         </div>
 
         <ul class="logos">
@@ -419,10 +433,18 @@
 
         <div class="inquire" id="inquire">
           <div class="inquire-intro">
-            <h3>Open a course at your business</h3>
-            <p>Run a bar, restaurant, brewery or golf club? Tell us about it and we'll get back to you.</p>
+            <h3>Open a course or sponsor an event</h3>
+            <p>Put a Bev Golf course at your bar, restaurant, brewery or golf club, or put your name on an event like the Ace Race. Tell us what you have in mind and we'll get back to you.</p>
           </div>
           <form class="inquiry" novalidate>
+            <fieldset class="field full interest">
+              <legend>I'm interested in</legend>
+              <div class="choices">
+                <label><input type="radio" name="interest" value="course" /><span>Opening a course</span></label>
+                <label><input type="radio" name="interest" value="event" /><span>Sponsoring an event</span></label>
+                <label><input type="radio" name="interest" value="both" /><span>Both</span></label>
+              </div>
+            </fieldset>
             <div class="field">
               <label for="inq-name">Name</label>
               <input id="inq-name" name="name" autocomplete="name" required maxlength="120" />
@@ -432,12 +454,12 @@
               <input id="inq-email" type="email" name="email" autocomplete="email" inputmode="email" required maxlength="254" />
             </div>
             <div class="field full">
-              <label for="inq-business">Place of business</label>
+              <label for="inq-business">Business</label>
               <input id="inq-business" name="business" autocomplete="organization" required maxlength="160" placeholder="Name and town" />
             </div>
             <div class="field full">
               <label for="inq-message">Tell us about it <span class="opt">(optional)</span></label>
-              <textarea id="inq-message" name="message" rows="4" maxlength="1000" placeholder="What kind of place is it? A bar, a golf club, a brewery…"></textarea>
+              <textarea id="inq-message" name="message" rows="4" maxlength="1000" placeholder="What kind of business is it, and what do you have in mind?"></textarea>
             </div>
             <label class="hp" aria-hidden="true">Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
             <div class="actions full">
@@ -532,40 +554,53 @@
         });
       });
 
-      // Course inquiries go to the course-inquiry edge function (bga-app),
-      // which keeps them and emails them to aaron@bevgolf.app.
-      var INQUIRY = 'https://bnkuwvxpyvukrseuznwf.supabase.co/functions/v1/course-inquiry';
+      // Business inquiries (open a course, sponsor an event) go to the
+      // business-inquiry edge function (bga-app), which keeps them and emails
+      // them to aaron@bevgolf.app.
+      var INQUIRY = 'https://bnkuwvxpyvukrseuznwf.supabase.co/functions/v1/business-inquiry';
       var inq = document.querySelector('form.inquiry');
       var inqButton = inq.querySelector('button[type=submit]');
       var inqStatus = inq.querySelector('.inquiry-status');
-      var FIELD = { name: 'your name', email: 'your email', business: 'your place of business', message: 'your message' };
+      var FIELD = { interest: "what you're interested in", name: 'your name', email: 'your email', business: 'your business', message: 'your message' };
 
       function inqError(msg, field) {
         inqStatus.dataset.kind = 'err';
         inqStatus.innerHTML = msg;
-        if (field) {
+        if (field === 'interest') {
+          inq.querySelector('fieldset.interest').setAttribute('aria-invalid', 'true');
+          inq.querySelector('input[name=interest]').focus();
+        } else if (field) {
           var el = inq.elements[field];
           el.setAttribute('aria-invalid', 'true');
           el.focus();
         }
       }
 
-      inq.addEventListener('input', function (e) { e.target.removeAttribute('aria-invalid'); });
+      function clearInvalid(e) {
+        e.target.removeAttribute('aria-invalid');
+        var set = e.target.closest('fieldset');
+        if (set) set.removeAttribute('aria-invalid');
+      }
+      inq.addEventListener('input', clearInvalid);
+      inq.addEventListener('change', clearInvalid);
 
       inq.addEventListener('submit', function (e) {
         e.preventDefault();
         inqStatus.dataset.kind = '';
         inqStatus.textContent = '';
+        var chosen = inq.querySelector('input[name=interest]:checked');
         var v = {
+          interest: chosen ? chosen.value : '',
           name: inq.elements.name.value.trim(),
           email: inq.elements.email.value.trim(),
           business: inq.elements.business.value.trim(),
           message: inq.elements.message.value.trim(),
           company: inq.elements.company.value
         };
+        if (!v.interest) return inqError("Choose what you're interested in.", 'interest');
         if (!v.name) return inqError('Add your name.', 'name');
         if (!EMAIL.test(v.email)) return inqError("That email doesn't look right.", 'email');
-        if (!v.business) return inqError('Add your place of business.', 'business');
+        if (!v.business) return inqError('Add your business.', 'business');
 
         inqButton.disabled = true;
         inqButton.textContent = 'Sending…';
