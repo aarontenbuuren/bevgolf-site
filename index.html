@@ -60,7 +60,7 @@
     h1, h2, h3 { margin: 0; line-height: 1.12; letter-spacing: 0; }
     p { margin: 0; }
     .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
-    /* Classes that set display (.btn-hero) would otherwise beat the hidden attribute. */
+    /* Classes that set display would otherwise beat the hidden attribute. */
     [hidden] { display: none !important; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
@@ -178,61 +178,16 @@
     .hero .lede { max-width: 600px; margin-top: 24px; font-size: 20px; line-height: 25px; font-weight: 700; color: var(--ink); }
     @media (max-width: 560px) { .hero .lede { font-size: 17px; line-height: 23px; } }
 
-    /* Buttons-Basic (2:1028): 64 tall, Header-03 type. Until the App Store
-       link exists, the launch-updates sign-up shows here instead. */
+    /* Apple's "Download on the App Store" badge: the preferred black one,
+       unmodified (assets/site/app-store-badge.svg is Apple's file). Their
+       rules: at least 40px tall on screen, clear space of a quarter of its
+       height all round, never angled or animated.
+       https://developer.apple.com/app-store/marketing/guidelines/ */
     .hero-cta { margin-top: 32px; width: 100%; display: flex; flex-direction: column; align-items: center; scroll-margin-top: 24px; }
-    .btn-hero {
-      display: inline-flex; align-items: center; justify-content: center; height: 64px; padding: 0 24px;
-      border: 0; border-radius: 999px; background: var(--teal); color: #fff; text-decoration: none; cursor: pointer;
-      font: 700 20px/25px 'Mulish', sans-serif; white-space: nowrap;
-      filter: drop-shadow(0 16px 16px rgba(0,0,0,.1));
-      transition: background-color .15s ease, transform .15s ease;
-    }
-    .btn-hero:hover { background: #1e655d; }
-    .btn-hero:active { transform: scale(.97); }
-    .btn-hero:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-
-    /* The launch-updates sign-up: a small glass pill like the nav, so it sits
-       in the header rather than shouting over it. */
-    .signup { width: min(420px, 100%); }
-    .signup-title {
-      display: block; margin-bottom: 8px; padding-left: 22px; text-align: left;
-      font-weight: 600; font-size: 15px; line-height: 20px; color: rgba(6,49,44,.72);
-    }
-    .signup.done .signup-title { display: none; }
-    .signup-row {
-      display: flex; gap: 4px; height: 52px; padding: 5px; border-radius: 999px;
-      background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.5);
-      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-      transition: background-color .2s ease, border-color .2s ease;
-    }
-    .signup-row:focus-within { background: rgba(255,255,255,.3); border-color: #fff; }
-    .signup input[type=email] {
-      flex: 1; min-width: 0; padding: 0 16px; border: 0; background: transparent; border-radius: 999px;
-      color: var(--ink); font: 600 15px 'Mulish', sans-serif; outline: none;
-    }
-    .signup input[type=email]::placeholder { color: rgba(6,49,44,.55); font-weight: 400; }
-    .signup .btn-hero { height: 40px; padding: 0 18px; font-size: 15px; line-height: 1; filter: none; }
-    .signup .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-    .signup-status { margin-top: 10px; font-weight: 700; font-size: 14px; color: var(--ink); }
-    .signup-status:empty { margin: 0; }
-    .signup-status[data-kind=err] { color: #7a1c10; }
-    .signup.done .signup-row { display: none; }
-    .signup.done .signup-status {
-      display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 0; padding: 13px 18px;
-      background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.5); border-radius: 999px;
-    }
-    .signup.done .signup-status::before {
-      content: ''; flex: none; width: 22px; height: 22px; border-radius: 50%;
-      background: var(--teal) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 12.5l4 4 8-9' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/14px no-repeat;
-    }
-    /* Phones keep the one-line pill; only the thank-you, which wraps, rounds off less. */
-    @media (max-width: 520px) {
-      .signup input[type=email] { padding: 0 12px; }
-      .signup-title { padding-left: 18px; }
-      .signup .btn-hero { padding: 0 16px; }
-      .signup.done .signup-status { border-radius: 18px; }
-    }
+    .store-badge { display: inline-block; flex: none; line-height: 0; border-radius: 8px; }
+    .store-badge img { display: block; width: auto; height: var(--badge-h, 44px); }
+    .store-badge:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+    .hero-cta .store-badge { --badge-h: 56px; }
 
     /* Black (2:655): the two phones, 600 × 744.97, from 24 below the button.
        They fill the rest of the window and are cut where it ends. */
@@ -486,8 +441,8 @@
 
     /* ── Footer ───────────────────────────────────────────────────────── */
     footer { background: var(--ink); color: var(--on-dark-soft); font-size: 14px; }
-    .any-drink { padding-top: 40px; padding-bottom: 32px; border-bottom: 1px solid rgba(134,219,209,.14); }
-    .any-drink p { max-width: 46em; font-size: 15px; }
+    .any-drink { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 48px; padding-top: 40px; padding-bottom: 32px; border-bottom: 1px solid rgba(134,219,209,.14); }
+    .any-drink p { flex: 1 1 320px; max-width: 46em; font-size: 15px; }
     .any-drink strong { color: var(--on-dark); }
     .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding-top: 28px; padding-bottom: 40px; }
     .foot img { height: 22px; width: auto; }
@@ -558,16 +513,8 @@
       <h1>Pour. Par. Repeat.</h1>
       <p class="lede">Bev Golf is a golf game you play with your glass. Line up the shot on your phone, then drink down to the target line. The closer you land, the better you hit it.</p>
 
-      <div class="hero-cta" id="signup">
-        <form class="signup" data-source="hero" novalidate>
-          <label class="signup-title" for="email">Get notified when Bev Golf goes live</label>
-          <div class="signup-row">
-            <input id="email" type="email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required maxlength="254" />
-            <label class="hp" aria-hidden="true">Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
-            <button class="btn-hero" type="submit">Submit</button>
-          </div>
-          <p class="signup-status" role="status" aria-live="polite"></p>
-        </form>
+      <div class="hero-cta" id="download">
+        <a class="store-badge" href="https://apps.apple.com/app/id6790543535"><img src="/assets/site/app-store-badge.svg" alt="Download on the App Store" width="168" height="56" /></a>
       </div>
 
       <div class="phones-window">
@@ -761,6 +708,7 @@
   <footer>
     <div class="wrap any-drink">
       <p><strong>Any drink works:</strong> water, sports drinks, soda, or anything you like. If you play with alcohol, you need to be of legal drinking age. Know your limits, and never drink and drive.</p>
+      <a class="store-badge" href="https://apps.apple.com/app/id6790543535"><img src="/assets/site/app-store-badge.svg" alt="Download on the App Store" width="132" height="44" loading="lazy" /></a>
     </div>
     <div class="wrap foot">
       <img src="/assets/site/bga-word-white.png" alt="BGA" width="48" height="22" />
@@ -775,80 +723,10 @@
   </footer>
 
   <script>
-    // Launch-update sign-ups go straight into Supabase (public.launch_signups,
-    // bga-app migration 20261125_launch_signups.sql). The publishable key makes
-    // this request `anon`, which may insert an email and nothing else.
-    // return=minimal matters: anon can't read the table, so asking for the row
-    // back would be refused.
     (function () {
-      var ENDPOINT = 'https://bnkuwvxpyvukrseuznwf.supabase.co/rest/v1/launch_signups';
+      // The publishable key makes the inquiry request below `anon`.
       var KEY = 'sb_publishable_QwC4WxPteI2hRxS0HnCY-w_Ped8U-vl';
       var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-      var DONE = 'bga-launch-signup';
-
-      // The header's sign-up. Until the app is out the email field and its
-      // button are what show; set APP_STORE_URL on launch day and the form is
-      // replaced by the design's "Download the App" button.
-      var APP_STORE_URL = 'https://apps.apple.com/app/id6790543535';
-      var form = document.querySelector('form.signup');
-      var input = form.querySelector('input[type=email]');
-      var button = form.querySelector('button[type=submit]');
-      var status = form.querySelector('.signup-status');
-
-      if (APP_STORE_URL) {
-        var link = document.createElement('a');
-        link.className = 'btn-hero'; link.href = APP_STORE_URL; link.textContent = 'Download the App';
-        form.replaceWith(link);
-      }
-
-      function showDone(email) {
-        form.classList.add('done');
-        status.dataset.kind = 'ok';
-        status.textContent = "You're on the list" + (email ? ' as ' + email : '') + ". We'll email you when Bev Golf launches.";
-      }
-
-      try { var already = localStorage.getItem(DONE); if (already && !APP_STORE_URL) showDone(already); } catch (e) {}
-
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var email = input.value.trim();
-        status.dataset.kind = '';
-        status.textContent = '';
-
-        // Bots fill every field; people never see this one.
-        if (form.querySelector('input[name=company]').value) { showDone(''); return; }
-
-        if (!EMAIL.test(email) || email.length > 254) {
-          status.dataset.kind = 'err';
-          status.textContent = "That email doesn't look right. Check it and try again.";
-          input.focus();
-          return;
-        }
-
-        button.disabled = true;
-        var label = button.textContent;
-        button.textContent = 'Sending…';
-
-        fetch(ENDPOINT, {
-          method: 'POST',
-          headers: { 'apikey': KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-          body: JSON.stringify({ email: email, source: form.dataset.source || 'site' })
-        }).then(function (res) {
-          // 409 is the unique index: already on the list, which is success.
-          if (res.ok || res.status === 409) {
-            try { localStorage.setItem(DONE, email); } catch (e) {}
-            showDone(email);
-            return;
-          }
-          throw new Error('HTTP ' + res.status);
-        }).catch(function () {
-          status.dataset.kind = 'err';
-          status.innerHTML = 'We couldn\u2019t sign you up just now. Try again in a minute, or email <a href="mailto:support@bevgolf.app">support@bevgolf.app</a>.';
-        }).finally(function () {
-          button.disabled = false;
-          button.textContent = label;
-        });
-      });
 
       // The nav. It marks the section you're in (the last one whose top has
       // passed a third of the way down the window, or the last one at the
