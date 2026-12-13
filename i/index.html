@@ -51,6 +51,7 @@
   a.alt { color: #888; font-size: 0.9rem; text-decoration: none; border-bottom: 1px solid #333; padding-bottom: 2px; }
   a.alt:hover { color: #fff; border-color: #fff; }
   .code { color: #555; font-size: 0.8rem; letter-spacing: 2px; margin-top: 1.5rem; }
+  .hint { color: #888; font-size: 0.85rem; line-height: 1.4; max-width: 22rem; margin: 1.25rem auto 0; }
 </style>
 </head>
 <body>
@@ -60,6 +61,9 @@
   <div class="bonus">You'll both get 500 Tabs</div>
   <a class="btn" id="store" href="https://apps.apple.com/app/id6790543535">Get the App</a>
   <a class="alt" id="open" href="#">Already have it? Open Bev Golf</a>
+  <!-- The link can't follow someone through the App Store, so the code (and a
+       guest's round) only reach the app if they tap it again once it's in. -->
+  <p class="hint" id="hint">Just installed it? Come back and tap your invite link again so it finds you.</p>
   <div class="code" id="code"></div>
 
 <script>
@@ -68,7 +72,12 @@
   // No Play listing yet, so Android falls back to the site rather than a dead link.
   var PLAY_STORE = 'https://bevgolf.app';
 
-  var code = (new URLSearchParams(location.search).get('c') || '').toUpperCase();
+  var params = new URLSearchParams(location.search);
+  var code = (params.get('c') || '').toUpperCase();
+  // Refer Guest to BGA (bga-app #442): a guest's link also hands over the
+  // head-to-head they just played. 32 hex characters, or nothing.
+  var guest = (params.get('g') || '').toLowerCase();
+  if (!/^[0-9a-f]{32}$/.test(guest)) guest = '';
 
   if (!/^[A-Z0-9]{4,16}$/.test(code)) {
     document.getElementById('msg').textContent = 'That invite link looks incomplete.';
@@ -76,13 +85,17 @@
     return;
   }
 
-  var deepLink = 'bgaapp://invite/' + code;
+  var deepLink = 'bgaapp://invite/' + code + (guest ? '?g=' + guest : '');
   var store = /Android/i.test(navigator.userAgent) ? PLAY_STORE : APP_STORE;
 
   document.getElementById('open').href = deepLink;
   document.getElementById('store').href = store;
   // Shown so it can still be typed in by hand if every automatic route fails.
   document.getElementById('code').textContent = 'CODE ' + code;
+  if (guest) {
+    document.getElementById('msg').textContent = 'The round you just played is waiting for you. Sign up and it goes on your profile.';
+    document.getElementById('hint').textContent = 'Just installed it? Come back and tap your invite link again so your round finds you.';
+  }
 
   // Try the app first: someone who already has it should land straight in it,
   // with the code captured. If nothing takes the scheme the page simply stays
