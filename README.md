@@ -62,7 +62,10 @@ when a course is added.
   (`#06312c`) so it carries no transparency. Each pennant is 120 tall with
   64 between them (drawn at 2x), and half a gap at each end so the seam between
   the two copies the page slides matches.
-- `og.jpg`: the 1200×630 link preview for the home page, drawn from the
-  header (`_og` isn't kept; rebuild it from the header if that changes).
+- `og.jpg`: the 1200×630 link preview for the home page, drawn by
+  `_og/og.html` from the header's own pictures (Jekyll doesn't publish `_og`).
+  Its comment says how to render it. When the picture changes, bump the
+  `?v=` on `og:image` in `index.html` so Slack, iMessage and the rest fetch
+  it again instead of showing their cached copy.
 
 Course logos reuse `assets/courses/`, which the link-preview build owns.
