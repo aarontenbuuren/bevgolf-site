@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>og.jpg source</title>
+<!-- The home page's link preview, assets/site/og.jpg (1200 x 630), drawn
+     from the header: its texture, phones and floating pieces. To rebuild it,
+     serve the repo root (python3 -m http.server 8000), open
+     http://localhost:8000/_og/og.html at 1200 x 630 and 2x, screenshot it,
+     scale it to 1200 x 630 and save it as JPEG. Jekyll doesn't publish
+     folders starting with _, so this page isn't on the site. -->
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&display=block" rel="stylesheet" />
+<style>
+  :root { --ink: #06312c; --bluegreen: #5fb9af; }
+  html, body { margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; font-family: 'Mulish', sans-serif; }
+  .card { position: relative; width: 1200px; height: 630px; overflow: hidden; isolation: isolate; background: var(--bluegreen); color: #fff; }
+  /* The header's cloudy logo texture, as the site draws it at this width. */
+  .tex { position: absolute; z-index: -1; left: 50%; top: var(--tex-top, -209.5px); width: 1544px; height: auto; aspect-ratio: 1853 / 1482.4; transform: translateX(-50%); opacity: .07; overflow: visible; }
+
+  .col { position: absolute; z-index: 1; left: var(--col-x, 72px); top: 0; bottom: 0; width: 560px; display: flex; flex-direction: column; justify-content: center; }
+  .brand { width: var(--brand-w, 72px); margin-bottom: var(--brand-gap, 34px); }
+  .brand img { display: block; width: 100%; height: auto; }
+  h1 { margin: 0; font-weight: 800; font-size: var(--h1, 104px); line-height: 1.04; letter-spacing: 0; }
+  .sub { text-wrap: balance; max-width: 470px; margin: 22px 0 0; font-weight: 700; font-size: var(--sub, 30px); line-height: 1.25; color: var(--ink); }
+  .badge { align-self: flex-start; margin-top: 34px; height: var(--badge, 60px); width: auto; display: block; }
+
+  .phones { position: absolute; z-index: 1; left: var(--ph-x, 650px); top: var(--ph-y, 46px); width: var(--ph-w, 515px); aspect-ratio: 600 / 744.9696; }
+  .phones img { position: absolute; max-width: none; }
+  .maple-frame { left: 51.4202%; top: 0.0957%; width: 48.5798%; height: 89.7321%; }
+  .maple-screen { left: 52.3308%; top: 0; width: 43.4724%; height: 88.2972%; }
+  .water-park-frame { left: 0; top: 9.6939%; width: 48.7778%; height: 90.3061%; }
+  .water-park-screen { left: 4.2364%; top: 9.5982%; width: 43.6704%; height: 88.8712%; }
+
+  .fl { position: absolute; z-index: 0; left: calc(var(--x) * 1px); top: calc(var(--y) * 1px); width: calc(var(--w) * 1px); transform: translate(-50%, -50%); }
+  .fl.front { z-index: 2; filter: drop-shadow(0 12px 14px rgba(6,49,44,.16)); }
+  .fl img { display: block; width: 100%; height: auto; opacity: var(--o, 1); filter: blur(var(--b, 0px));
+    transform: perspective(900px) rotateX(calc(var(--rx) * 1deg)) rotateY(calc(var(--ry) * 1deg)) rotate(calc(var(--rz) * 1deg)); }
+</style>
+</head>
+<body>
+<div class="card">
+  <svg class="tex" viewBox="0 0 1853 1482.4" aria-hidden="true">
+    <defs>
+      <filter id="logo-texture" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="50" result="soft" />
+        <feTurbulence type="fractalNoise" baseFrequency="0.01" numOctaves="4" seed="4" result="clouds" />
+        <feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="2" seed="9" result="grain" />
+        <feComposite in="clouds" in2="grain" operator="arithmetic" k2="0.8" k3="1.6" result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="noiseAlpha" />
+        <feComposite in="soft" in2="noiseAlpha" operator="arithmetic" k2="1" k3="1" k4="-0.66" result="mix" />
+        <feComponentTransfer in="mix" result="mask"><feFuncA type="discrete" tableValues="0 1" /></feComponentTransfer>
+        <feFlood flood-color="#000" />
+        <feComposite in2="mask" operator="in" />
+      </filter>
+    </defs>
+    <g filter="url(#logo-texture)">
+      <image href="/assets/site/hero/logo-wordmark.svg" x="286.23" y="103.77" width="1202.954" height="552.683" preserveAspectRatio="none" />
+      <image href="/assets/site/hero/logo-mark.svg" x="229.77" y="662.79" width="1482.4" height="723.253" preserveAspectRatio="none" />
+    </g>
+  </svg>
+
+  <!-- back pieces -->
+  <div class="fl" style="--x:70;--y:640;--w:300;--rz:-9;--rx:9;--ry:-14;--b:6px;--o:0.2"><img src="/assets/site/hero/floaters/coin.webp" /></div>
+  <div class="fl" style="--x:575;--y:70;--w:56;--rz:15;--rx:-8;--ry:-12;--b:1.5px;--o:0.8"><img src="/assets/site/hero/floaters/sticker-minus3.webp" /></div>
+  <div class="fl" style="--x:612;--y:548;--w:128;--rz:8;--rx:-6;--ry:-16"><img src="/assets/site/hero/floaters/coin.webp" /></div>
+
+  <div class="col">
+    <div class="brand"><img src="/assets/site/hero/logo-small.svg" /></div>
+    <h1>Pour. Par.<br />Repeat.</h1>
+    <p class="sub">The golf game you play with your glass.</p>
+    <img class="badge" src="/assets/site/app-store-badge.svg" />
+  </div>
+
+  <div class="phones">
+    <img class="maple-frame" src="/assets/site/hero/maple-frame.webp" />
+    <img class="maple-screen" src="/assets/site/hero/maple-screen.webp" />
+    <img class="water-park-frame" src="/assets/site/hero/water-park-frame.webp" />
+    <img class="water-park-screen" src="/assets/site/hero/water-park-screen.webp" />
+  </div>
+
+  <!-- front pieces -->
+  <div class="fl front" style="--x:668;--y:300;--w:90;--rz:-15;--rx:-8;--ry:17"><img src="/assets/site/hero/floaters/sticker-minus1.webp" /></div>
+  <div class="fl front" style="--x:1125;--y:150;--w:108;--rz:15;--rx:9;--ry:-14"><img src="/assets/site/hero/floaters/sticker-minus2.webp" /></div>
+</div>
+</body>
+</html>
